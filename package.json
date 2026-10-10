@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
   "type": "git",
-  "url": "https://github.com/Hokutaka/Cerune-vscode.git"
+  "url": "https://github.com/Cerune-Lang/Cerune-vscode.git"
   },
   "engines": {
     "vscode": "^1.85.0"
