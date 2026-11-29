@@ -27,3 +27,7 @@ No build step or `npm install` is required.
 ## Before publishing
 
 Update `publisher` in `package.json` to the VS Code Marketplace Publisher ID you want to use.
+
+## Grammar regression tests
+
+For development only, run `npm install --ignore-scripts` and `npm test` to check token scopes using TextMate / Oniguruma. Ambiguous syntax requiring name resolution is highlighted heuristically; this is not LSP semantic analysis.

@@ -6,8 +6,8 @@
   "publisher": "Hokutaka",
   "license": "MIT",
   "repository": {
-  "type": "git",
-  "url": "https://github.com/Cerune-Lang/Cerune-vscode.git"
+    "type": "git",
+    "url": "https://github.com/Cerune-Lang/Cerune-vscode.git"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -48,6 +48,12 @@
         "path": "./snippets/cerune.json"
       }
     ]
+  },
+  "scripts": {
+    "test": "node --test tests/grammar.test.cjs"
+  },
+  "devDependencies": {
+    "vscode-textmate": "9.2.0",
+    "vscode-oniguruma": "2.0.1"
   }
 }
-

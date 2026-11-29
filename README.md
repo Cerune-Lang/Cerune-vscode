@@ -24,6 +24,10 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 
 ビルドや `npm install` は不要です。
 
+## Grammar の回帰テスト
+
+開発時のみ `npm install --ignore-scripts` と `npm test` を実行します。VS Code と同じ TextMate / Oniguruma エンジンでスコープを検査します。名前解決を必要とする曖昧な構文の分類は近似であり、LSP による意味解析ではありません。
+
 ## 公開前に
 
 `package.json` の `publisher` を、使用する VS Code Marketplace の Publisher ID に変更してください。
