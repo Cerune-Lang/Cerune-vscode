@@ -59,8 +59,21 @@
     }
   ],
   "repository": {
+    "block-comment": {
+      "name": "comment.block.cerune",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
     "comments": {
       "patterns": [
+        {
+          "include": "#block-comment"
+        },
         {
           "name": "comment.line.double-slash.cerune",
           "match": "//.*$"

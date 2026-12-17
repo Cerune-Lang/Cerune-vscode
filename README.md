@@ -8,13 +8,13 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 
 - `.ceru` ファイルの言語登録
 - TextMate grammar によるシンタックスハイライト
-- `//` 行コメント
+- `//` 行コメント、入れ子にできる `/* ... */` と「ブロック コメントの切り替え」
 - 括弧・引用符の自動補完
 - `{ ... }` に合わせたインデント
 - Cerune 向けの基本 snippets
 - キーワード、プリミティブ型、リテラル、組み込み関数、宣言、関数呼び出し、enum variant、フィールドアクセスのハイライト
 
-シンタックス定義は、Cerune 本体の現在の lexer と言語リファレンスに合わせています。
+[サンプル](examples/syntax-sample.ceru)には入れ子のコメントがあります。実行するには [Cerune #198](https://github.com/Cerune-Lang/Cerune/issues/198) に対応した開発版を使ってください。
 
 ## ローカルで試す
 
