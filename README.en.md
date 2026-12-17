@@ -8,13 +8,13 @@ VS Code language support for Cerune (`.ceru`).
 
 - `.ceru` language registration
 - TextMate syntax highlighting
-- `//` line comments
+- `//` line comments, nested `/* ... */` comments and the Toggle Block Comment command
 - bracket and quote auto-closing
 - brace-based indentation
 - basic Cerune snippets
 - highlighting for keywords, primitive types, literals, built-ins, declarations, function calls, enum variants, and field access
 
-The syntax definition follows Cerune's current lexer and language reference.
+The [sample](examples/syntax-sample.ceru) contains nested comments. To run it, use a development build with support for [Cerune #198](https://github.com/Cerune-Lang/Cerune/issues/198).
 
 ## Try it locally
 

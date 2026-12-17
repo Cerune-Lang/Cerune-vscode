@@ -1,5 +1,9 @@
 // Cerune syntax-highlighting smoke test.
-import "math.ceru" as math;
+import "std:string" as str;
+
+/* Compare UTF-8 bytes with the number of Unicode scalars.
+   /* The two Japanese characters each occupy three bytes. */
+*/
 
 pub const COUNT: u32 = 3;
 
@@ -23,6 +27,7 @@ fn main() -> void {
     message: string = concat("Cerune ", "\u{8a00}\u{8a9e}");
 
     print(byte_len(message));
+    print(str::scalar_count(message));
     print(array_len(values));
 
     for (mut i: i64 = 0; i < array_len(values); i = i + 1) {
@@ -34,6 +39,9 @@ fn main() -> void {
     match result {
         Lookup::Found { text: text } if byte_len(text) > 0 => {
             print(text);
+        },
+        Lookup::Found { text: text } => {
+            print("empty");
         },
         Lookup::Missing {} => {
             print("missing");

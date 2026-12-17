@@ -104,6 +104,33 @@ test('multiline signature, nested fixed arrays, enum payloads and string recover
   check(lines, 8, 'let', 'comment.line.double-slash');
 });
 
+test('nested block comments keep their own delimiters and resume code on the same line', async () => {
+  const lines = await tokens([
+    '/* 港 // opening',
+    '  /* inner */ "end" */ print(12 / /* divisor */ 3);',
+    'print("/* // */"); // /*',
+    'fn read(/* name */ value: /* type */ i64) -> i64 { return value; }',
+    '/**/flush();/* open',
+    'print(0);',
+  ].join('\n'));
+  check(lines, 0, 'opening', 'comment.block');
+  check(lines, 1, 'inner', 'comment.block');
+  check(lines, 1, '"end"', 'comment.block');
+  check(lines, 1, 'print', 'support.function.builtin');
+  check(lines, 1, '/', 'keyword.operator', 3);
+  check(lines, 1, 'divisor', 'comment.block');
+  check(lines, 1, '3', 'constant.numeric.integer');
+  check(lines, 2, '/* // */', 'string.quoted.double');
+  check(lines, 2, '/*', 'comment.line.double-slash', 1);
+  check(lines, 3, 'name', 'comment.block');
+  check(lines, 3, 'type', 'comment.block');
+  check(lines, 3, 'i64', 'support.type.primitive');
+  check(lines, 4, 'flush', 'support.function.builtin');
+  check(lines, 5, 'print', 'comment.block');
+  const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'language-configuration.json'), 'utf8'));
+  assert.deepEqual(config.comments.blockComment, ['/*', '*/']);
+});
+
 test('existing sample tokenizes without errors', async () => {
   await tokens(fs.readFileSync(path.join(__dirname, '..', 'examples', 'syntax-sample.ceru'), 'utf8'));
 });
