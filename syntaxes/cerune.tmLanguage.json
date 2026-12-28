@@ -416,6 +416,10 @@
           "name": "storage.modifier.cerune"
         },
         {
+          "match": "\\blet\\b(?=(?:\\s+mut\\b)?\\s*\\([A-Za-z0-9_,()\\s]*\\)\\s*:(?!:))",
+          "name": "storage.modifier.cerune"
+        },
+        {
           "match": "\\blet\\b(?=\\s+(?:mut\\s+)?[A-Za-z_][A-Za-z0-9_]*\\s*:)",
           "name": "storage.modifier.cerune"
         },

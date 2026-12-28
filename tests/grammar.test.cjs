@@ -90,6 +90,25 @@ test('contextual let, infer, conversion and generic calls', async () => {
   check(lines, 8, 'N', 'variable.other.constant');
 });
 
+test('tuple declarations distinguish the let prefix from calls to let', async () => {
+  const lines = await tokens([
+    'let (quotient, (remainder, _)): (i64, (i64, bool)) = divide(a, b);',
+    'let mut (left, right): infer = pair();',
+    'let(single,): = (1,);',
+    'let(single);',
+    'let (left, (right, single));',
+  ].join('\n'));
+  check(lines, 0, 'let', 'storage.modifier');
+  check(lines, 0, 'remainder', 'variable.other.readwrite');
+  check(lines, 0, 'bool', 'support.type.primitive');
+  check(lines, 0, 'divide', 'entity.name.function.call');
+  check(lines, 1, 'let', 'storage.modifier');
+  check(lines, 1, 'mut', 'storage.modifier');
+  check(lines, 2, 'let', 'storage.modifier');
+  check(lines, 3, 'let', 'entity.name.function.call');
+  check(lines, 4, 'let', 'entity.name.function.call');
+});
+
 test('multiline signature, nested fixed arrays, enum payloads and string recovery', async () => {
   const lines = await tokens('fn first<T, const N: i64>(\n  values: [[T; N]; 2],\n) -> T {\n  return values[0][0];\n}\nenum Lookup { Found { text: string }, Missing }\nprint("unfinished\nflush();\n// let x: f64 = 1.0;');
   check(lines, 0, 'N', 'variable.parameter');
