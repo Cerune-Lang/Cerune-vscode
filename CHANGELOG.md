@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep nested function types inside their parameter lists. Highlight function references, captures, borrowed slices, array operations, extern declarations and error propagation.
 - Highlight nested block comments and enable Toggle Block Comment for Cerune files.
 - Highlight contextual bindings, qualified types and calls, nested array types, and generic arguments.
 - Distinguish conversion syntax from ordinary calls and comparisons; recognize `flush` and `array_repeat`.

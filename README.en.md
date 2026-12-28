@@ -14,13 +14,20 @@ VS Code language support for Cerune (`.ceru`).
 - basic Cerune snippets
 - highlighting for keywords, primitive types, literals, built-ins, declarations, function calls, enum variants, and field access
 
-The [sample](examples/syntax-sample.ceru) contains nested comments. To run it, use a development build with support for [Cerune #198](https://github.com/Cerune-Lang/Cerune/issues/198).
+## Try the highlighting
+
+| Sample | Look for |
+| --- | --- |
+| [Basic syntax](examples/syntax-sample.ceru) | Nested comments, arrays and conversions |
+| [Count matches](examples/predicates.ceru) | A borrowed slice, a function type and a function that remembers a threshold |
+
+With Cerune 0.12.0, `cerune run examples/predicates.ceru` prints `3` for the positive numbers and `2` for those greater than two. Look for `$capture_0` in the output of `cerune emit-ir examples/predicates.ceru` to see where the function stores its threshold.
 
 ## Try it locally
 
 1. Open this folder in VS Code.
 2. Press `F5`.
-3. In the Extension Development Host, open `examples/syntax-sample.ceru`.
+3. In the Extension Development Host, open either file in `examples/`.
 
 No build step or `npm install` is required.
 

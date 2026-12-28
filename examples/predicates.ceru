@@ -1,0 +1,23 @@
+fn positive(n: i64) -> bool {
+    return n > 0;
+}
+
+fn above(limit: i64) -> fn(i64) -> bool {
+    return fn [limit: i64](n: i64) -> bool {
+        return n > limit;
+    };
+}
+
+fn count(borrow values: [i64], keep: fn(i64) -> bool) -> i64 {
+    mut total: i64 = 0;
+    for (value: i64 in borrow values) {
+        if invoke(keep, value) { total = total + 1; }
+    }
+    return total;
+}
+
+samples: [i64; 5] = [-2, 0, 1, 3, 5];
+mut keep: fn(i64) -> bool = fn positive;
+print(count(borrow samples, keep));
+keep = above(2);
+print(count(borrow samples, keep));
