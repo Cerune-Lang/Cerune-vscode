@@ -14,13 +14,20 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 - Cerune 向けの基本 snippets
 - キーワード、プリミティブ型、リテラル、組み込み関数、宣言、関数呼び出し、enum variant、フィールドアクセスのハイライト
 
-[サンプル](examples/syntax-sample.ceru)には入れ子のコメントがあります。実行するには [Cerune #198](https://github.com/Cerune-Lang/Cerune/issues/198) に対応した開発版を使ってください。
+## 色分けを試す
+
+| 作例 | 見どころ |
+| --- | --- |
+| [基本構文](examples/syntax-sample.ceru) | 入れ子のコメント、配列、型変換 |
+| [条件に合う数を数える](examples/predicates.ceru) | 読み取り専用のスライス、関数型、しきい値を覚える関数 |
+
+Cerune 0.12.0 で `cerune run examples/predicates.ceru` を実行すると、正の数が 3 個、2 より大きい数が 2 個と表示されます。`cerune emit-ir examples/predicates.ceru` の出力で `$capture_0` を探すと、関数が覚えたしきい値の格納先を確認できます。
 
 ## ローカルで試す
 
 1. このフォルダを VS Code で開きます。
 2. `F5` を押します。
-3. 起動した Extension Development Host で `examples/syntax-sample.ceru` を開きます。
+3. 起動した Extension Development Host で `examples/` の作例を開きます。
 
 ビルドや `npm install` は不要です。
 

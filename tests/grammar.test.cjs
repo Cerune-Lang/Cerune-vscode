@@ -131,6 +131,79 @@ test('nested block comments keep their own delimiters and resume code on the sam
   assert.deepEqual(config.comments.blockComment, ['/*', '*/']);
 });
 
+test('function types retain parameters on both sides of the inner parentheses', async () => {
+  const lines = await tokens([
+    'fn apply(borrow data: [i64], f: fn(i64, i64) -> bool, last: i64) -> bool {',
+    '    return invoke(f, data[0], last);',
+    '}',
+    'fn nested(f: fn(fn(i64) -> bool, i64) -> bool, tail: bool) -> bool {',
+    '    return tail;',
+    '}',
+    'fn multiline(',
+    '    check: fn(i64,',
+    '              i64) -> bool,',
+    '    next: i64',
+    ') -> bool {',
+  ].join('\n'));
+  check(lines, 0, 'borrow', 'storage.modifier');
+  check(lines, 0, 'data', 'variable.parameter');
+  check(lines, 0, 'fn', 'storage.type.function', 1);
+  check(lines, 0, 'bool', 'meta.type.annotation');
+  check(lines, 0, 'last', 'variable.parameter');
+  check(lines, 0, 'bool', 'meta.function.return-type', 1);
+  check(lines, 1, 'invoke', 'support.function.builtin');
+  check(lines, 3, 'tail', 'variable.parameter');
+  check(lines, 8, 'bool', 'meta.type.annotation');
+  check(lines, 9, 'next', 'variable.parameter');
+});
+
+test('function values, typed captures and borrowed slices in the running example', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'examples', 'predicates.ceru'), 'utf8');
+  const lines = await tokens(source);
+  const line = text => {
+    const index = lines.findIndex(entry => entry.line.includes(text));
+    assert.notEqual(index, -1, text);
+    return index;
+  };
+  const closure = line('return fn [');
+  check(lines, closure, 'limit', 'variable.parameter');
+  check(lines, closure, 'n:', 'meta.function.parameters');
+  check(lines, closure, 'bool', 'meta.function.return-type');
+  check(lines, line('in borrow'), 'borrow', 'storage.modifier');
+  check(lines, line('mut keep'), 'keep', 'variable.other.readwrite');
+  check(lines, line('mut keep'), 'bool', 'meta.binding');
+  check(lines, line('mut keep'), 'positive', 'variable.function');
+  check(lines, line('print(count'), 'borrow', 'storage.modifier');
+  check(lines, line('keep = above'), 'above', 'entity.name.function.call');
+});
+
+test('context-sensitive markers, array operations and propagation', async () => {
+  const lines = await tokens([
+    'borrow: i64 = 1; extern: i64 = borrow;',
+    'extern "C" fn hypot(x: f64, y: f64) -> f64;',
+    'array_reserve(xs, 3); print(array_try_push(xs, 2));',
+    'print(array_capacity(array_append(xs, 3)));',
+    'value: = read(borrow xs[1 .. 3])?;',
+    'keep: fn(i64) -> bool = fn predicates::even;',
+    'fn borrow(extern: i64) -> i64 { return extern; }',
+    'print(borrow(1));',
+  ].join('\n'));
+  check(lines, 0, 'borrow', 'variable.other.readwrite');
+  check(lines, 0, 'extern', 'variable.other.readwrite');
+  check(lines, 1, 'extern', 'storage.modifier');
+  check(lines, 1, 'hypot', 'entity.name.function');
+  for (const name of ['array_reserve', 'array_try_push']) check(lines, 2, name, 'support.function.builtin');
+  for (const name of ['array_capacity', 'array_append']) check(lines, 3, name, 'support.function.builtin');
+  check(lines, 4, 'borrow', 'storage.modifier');
+  check(lines, 4, '?', 'keyword.operator');
+  check(lines, 5, 'predicates', 'entity.name.namespace');
+  check(lines, 5, 'even', 'variable.function');
+  check(lines, 6, 'borrow', 'entity.name.function');
+  check(lines, 6, 'extern', 'variable.parameter');
+  check(lines, 7, 'borrow', 'entity.name.function.call');
+});
+
+
 test('existing sample tokenizes without errors', async () => {
   await tokens(fs.readFileSync(path.join(__dirname, '..', 'examples', 'syntax-sample.ceru'), 'utf8'));
 });
