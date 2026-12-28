@@ -13,6 +13,8 @@ VS Code language support for Cerune (`.ceru`).
 - brace-based indentation
 - basic Cerune snippets
 - highlighting for keywords, primitive types, literals, built-ins, declarations, function calls, enum variants, and field access
+- contextual highlighting of `defer` as a keyword in `defer release(id);` and a function name in `defer(id);`
+- highlighting for enum names and variants in `match` and `binding-else`, and for nested tuple types
 
 ## Try the highlighting
 

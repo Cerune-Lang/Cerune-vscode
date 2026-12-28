@@ -404,6 +404,10 @@
           "name": "keyword.control.cerune"
         },
         {
+          "match": "\\bdefer(?=\\s+[A-Za-z_][A-Za-z0-9_]*\\s*(?:\\(|::))",
+          "name": "keyword.control.cerune"
+        },
+        {
           "match": "\\b(?:import|as)\\b",
           "name": "keyword.control.import.cerune"
         },
@@ -589,6 +593,30 @@
           }
         },
         {
+          "begin": "\\(",
+          "end": "\\)|(?=[;{}=])",
+          "patterns": [
+            {
+              "include": "#type-atoms"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.comma.cerune"
+            }
+          ],
+          "name": "meta.type.tuple.cerune",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.group.begin.cerune"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.group.end.cerune"
+            }
+          }
+        },
+        {
           "match": "->",
           "name": "keyword.operator.cerune"
         },
@@ -694,7 +722,7 @@
         },
         {
           "begin": "::\\s*<",
-          "end": ">|(?=[;{}()=])",
+          "end": ">|(?=[;{})=])",
           "patterns": [
             {
               "include": "#type-atoms"
@@ -783,6 +811,21 @@
               "name": "constant.other.enum.cerune"
             }
           }
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*::\\s*<[^<>{}\\n]*>\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\{)",
+          "name": "entity.name.type.enum.cerune"
+        },
+        {
+          "match": "(::)\\s*([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\{)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.cerune"
+            },
+            "2": {
+              "name": "constant.other.enum.cerune"
+            }
+          }
         }
       ]
     },
@@ -805,7 +848,7 @@
     "bindings": {
       "patterns": [
         {
-          "begin": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)(?=\\s*(?:=|fn\\s*\\(|(?:[A-Za-z_][A-Za-z0-9_]*(?:\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*)?|\\[[^=\\n{}]*\\])\\s*(?:=(?!=)|\\bin\\b)))",
+          "begin": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)(?=\\s*(?:=|fn\\s*\\(|(?:[A-Za-z_][A-Za-z0-9_]*(?:\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*)?|\\[[^=\\n{}]*\\]|\\([^=\\n{}]*\\))\\s*(?:=(?!=)|\\bin\\b)))",
           "end": "(?==|\\bin\\b|[{}])",
           "patterns": [
             {
@@ -818,6 +861,21 @@
               "name": "variable.other.readwrite.cerune"
             },
             "2": {
+              "name": "punctuation.separator.type.cerune"
+            }
+          }
+        },
+        {
+          "begin": "(?<=\\))\\s*(:)(?=\\s*\\()",
+          "end": "(?=[=;{}])",
+          "patterns": [
+            {
+              "include": "#type-atoms"
+            }
+          ],
+          "name": "meta.binding.cerune",
+          "beginCaptures": {
+            "1": {
               "name": "punctuation.separator.type.cerune"
             }
           }
