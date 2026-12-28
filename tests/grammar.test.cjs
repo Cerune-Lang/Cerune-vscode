@@ -109,6 +109,89 @@ test('tuple declarations distinguish the let prefix from calls to let', async ()
   check(lines, 4, 'let', 'entity.name.function.call');
 });
 
+test('defer prefixes a call while defer itself stays a legal name', async () => {
+  const lines = await tokens([
+    'defer release(1);',
+    'defer jobs::finish(2);',
+    'defer cleanup::<i64>(3);',
+    'fn defer(code: i64) -> void { print(code); }',
+    'defer(4);',
+    'defer: i64 = 5;',
+    'print("defer release(6);"); // defer release(7);',
+  ].join('\n'));
+  for (const i of [0, 1, 2]) check(lines, i, 'defer', 'keyword.control');
+  check(lines, 0, 'release', 'entity.name.function.call');
+  check(lines, 1, 'jobs', 'entity.name.namespace');
+  check(lines, 1, 'finish', 'entity.name.function.call');
+  check(lines, 2, 'cleanup', 'entity.name.function.call');
+  check(lines, 3, 'defer', 'entity.name.function');
+  check(lines, 4, 'defer', 'entity.name.function.call');
+  check(lines, 5, 'defer', 'variable.other.readwrite');
+  check(lines, 6, 'defer', 'string.quoted.double');
+  check(lines, 6, 'defer', 'comment.line.double-slash', 1);
+});
+
+test('nested tuple fields in a match and binding-else retain the variant and names', async () => {
+  const lines = await tokens([
+    'match item {',
+    '    Choice::Hit { value: (start, (end, _)) } if end > start => { print(end); },',
+    '    Choice::Miss {} => {},',
+    '}',
+    'let opt::Option::<(u8, (i64, bool))>::Some { value: (first, (last, _)) } = item else { return; };',
+    'Choice::Hit { value: (left, (right, _)) } = item else { return; };',
+    'print(right);',
+  ].join('\n'));
+  check(lines, 1, 'Hit', 'constant.other.enum');
+  check(lines, 1, 'value', 'variable.other.property');
+  for (const name of ['start', 'end', '_']) check(lines, 1, name, 'variable.other.readwrite');
+  check(lines, 1, 'if', 'keyword.control');
+  check(lines, 2, 'Miss', 'constant.other.enum');
+  check(lines, 4, 'let', 'storage.modifier');
+  check(lines, 4, 'opt', 'entity.name.namespace');
+  check(lines, 4, 'Option', 'entity.name.type.enum');
+  check(lines, 4, 'bool', 'meta.type.arguments');
+  check(lines, 4, 'Some', 'constant.other.enum');
+  check(lines, 4, 'last', 'variable.other.readwrite');
+  check(lines, 5, 'right', 'variable.other.readwrite');
+  check(lines, 5, 'else', 'keyword.control');
+  check(lines, 6, 'print', 'support.function.builtin');
+});
+
+test('resolve a variant before binding its tuple without coloring nearby calls as enums', async () => {
+  const lines = await tokens([
+    'opt::Option::<(Label, bool)>::Some { value: pair } = item else { return; };',
+    'let (name, _): (Label, bool) = pair;',
+    'echo::<bool>(opt::Option::<bool>::Some { value: true });',
+    'print(name);',
+  ].join('\n'));
+  check(lines, 0, 'Some', 'constant.other.enum');
+  check(lines, 0, 'pair', 'variable.other.readwrite');
+  check(lines, 1, 'name', 'variable.other.readwrite');
+  check(lines, 1, 'Label', 'entity.name.type');
+  check(lines, 1, 'pair', 'variable.other.readwrite');
+  check(lines, 2, 'echo', 'entity.name.function.call');
+  check(lines, 2, 'Option', 'entity.name.type.enum');
+  check(lines, 3, 'print', 'support.function.builtin');
+});
+
+test('tuple types retain the rest of a signature and generic calls', async () => {
+  const lines = await tokens([
+    'fn select(pair: (u8, (Label, bool)), limit: i64) -> (Label, bool) {',
+    '    result: (Label, bool) = echo::<(Label, bool)>(pair._1);',
+    '    return result;',
+    '}',
+  ].join('\n'));
+  check(lines, 0, 'Label', 'meta.type.annotation');
+  check(lines, 0, 'limit', 'variable.parameter');
+  check(lines, 0, 'bool', 'meta.function.return-type', 1);
+  check(lines, 1, 'result', 'variable.other.readwrite');
+  check(lines, 1, 'Label', 'entity.name.type');
+  check(lines, 1, 'echo', 'entity.name.function.call');
+  check(lines, 1, 'bool', 'meta.type.arguments', 1);
+  check(lines, 1, '_1', 'variable.other.property');
+  check(lines, 2, 'return', 'keyword.control');
+});
+
 test('multiline signature, nested fixed arrays, enum payloads and string recovery', async () => {
   const lines = await tokens('fn first<T, const N: i64>(\n  values: [[T; N]; 2],\n) -> T {\n  return values[0][0];\n}\nenum Lookup { Found { text: string }, Missing }\nprint("unfinished\nflush();\n// let x: f64 = 1.0;');
   check(lines, 0, 'N', 'variable.parameter');

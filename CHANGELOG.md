@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Highlight contextual `defer`, generic enum variants and nested tuple types in signatures, bindings and type arguments.
 - Keep nested function types inside their parameter lists. Highlight function references, captures, borrowed slices, array operations, extern declarations and error propagation.
 - Highlight nested block comments and enable Toggle Block Comment for Cerune files.
 - Highlight contextual bindings, qualified types and calls, nested array types, and generic arguments.

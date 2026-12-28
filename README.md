@@ -13,6 +13,8 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 - `{ ... }` に合わせたインデント
 - Cerune 向けの基本 snippets
 - キーワード、プリミティブ型、リテラル、組み込み関数、宣言、関数呼び出し、enum variant、フィールドアクセスのハイライト
+- `defer release(id);` では `defer` を制御用の語、`defer(id);` では関数名として色分け
+- `match` や `binding-else` に現れる列挙型の名前とバリアント、入れ子のタプル型のハイライト
 
 ## 色分けを試す
 
