@@ -11,7 +11,7 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 - `//` 行コメント、入れ子にできる `/* ... */` と「ブロック コメントの切り替え」
 - 括弧・引用符の自動補完
 - `{ ... }` に合わせたインデント
-- Cerune 向けの基本 snippets
+- Cerune 向けのスニペット
 - キーワード、プリミティブ型、リテラル、組み込み関数、宣言、関数呼び出し、enum variant、フィールドアクセスのハイライト
 - `defer release(id);` では `defer` を制御用の語、`defer(id);` では関数名として色分け
 - `match` や `binding-else` に現れる列挙型の名前とバリアント、入れ子のタプル型のハイライト
@@ -32,6 +32,21 @@ Cerune 0.12.0 で `cerune run examples/predicates.ceru` を実行すると、正
 3. 起動した Extension Development Host で `examples/` の作例を開きます。
 
 ビルドや `npm install` は不要です。
+
+## スニペットを使う
+
+`.ceru` ファイルで `bindelse` などを入力し、`Ctrl+Space` で補完候補を開いてスニペットを選びます。`Tab` で次の編集箇所に進みます。
+
+[作例](examples/packet_blocks.ceru) は `import "std:num" as num;` で数値変換のモジュールを読み込みます。`inspect` 関数では次の 4 つのスニペットを初期値のまま使っています。
+
+| 入力 | 作例での役割 | 実行を確認した Cerune |
+| --- | --- | --- |
+| `bindelse` | `num::parse_i64(text)` の結果から整数を取り出し、読み取れないときは `else` で関数を抜ける | 0.12.0・開発版 |
+| `defer` | 途中で戻る場合も含め、関数を抜けるときに `end` を表示する | 開発版 |
+| `unpair` | タプルを分解し、4 で割った商を `full`、余りを `rest` に入れる | 開発版 |
+| `ifval` | `if` 式で余りに応じて必要なブロック数を選ぶ | 開発版 |
+
+開発版で `cerune run examples/packet_blocks.ceru` を実行すると、`1`、`end`、`2`、`end`、`end` の順に 1 行ずつ表示されます。4 バイトには 1 ブロック、5 バイトには 2 ブロックが必要です。`"invalid"` では `end` だけが表示されます。
 
 ## Grammar の回帰テスト
 

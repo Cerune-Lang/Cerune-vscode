@@ -305,6 +305,34 @@ test('context-sensitive markers, array operations and propagation', async () => 
   check(lines, 7, 'borrow', 'entity.name.function.call');
 });
 
+test('control snippet defaults match the packet block example', async () => {
+  const snippets = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'snippets', 'cerune.json'), 'utf8')));
+  const lines = await tokens(fs.readFileSync(path.join(__dirname, '..', 'examples', 'packet_blocks.ceru'), 'utf8'));
+  const code = lines.map(({ line }) => line.trim());
+  for (const [prefix, word, scope] of [
+    ['bindelse', 'Value', 'constant.other.enum'],
+    ['defer', 'defer', 'keyword.control'],
+    ['unpair', 'rest', 'variable.other.readwrite'],
+    ['ifval', 'if', 'keyword.control'],
+  ]) {
+    const matches = snippets.filter(snippet => snippet.prefix === prefix);
+    assert.equal(matches.length, 1, prefix);
+    const body = matches[0].body.join('\n');
+    assert.ok(body.endsWith('$0'), prefix);
+    const defaults = new Map();
+    const expanded = body.slice(0, -2).replace(/\$\{([1-9]\d*):([^${}]+)\}/g, (_, index, value) => {
+      assert.equal(defaults.get(index) ?? value, value, `${prefix} tab stop ${index}`);
+      defaults.set(index, value);
+      return value;
+    });
+    assert.ok(defaults.has('1'), prefix);
+    const expected = expanded.split('\n').map(line => line.trim());
+    const start = code.indexOf(expected[0]);
+    assert.notEqual(start, -1, `${prefix}: ${expanded}`);
+    assert.deepEqual(code.slice(start, start + expected.length), expected, prefix);
+    check(lines, start, word, scope);
+  }
+});
 
 test('existing sample tokenizes without errors', async () => {
   await tokens(fs.readFileSync(path.join(__dirname, '..', 'examples', 'syntax-sample.ceru'), 'utf8'));

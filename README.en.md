@@ -29,9 +29,24 @@ With Cerune 0.12.0, `cerune run examples/predicates.ceru` prints `3` for the pos
 
 1. Open this folder in VS Code.
 2. Press `F5`.
-3. In the Extension Development Host, open either file in `examples/`.
+3. In the Extension Development Host, open a file in `examples/`.
 
 No build step or `npm install` is required.
+
+## Use snippets
+
+Type a prefix in a `.ceru` file and select the snippet from the suggestions. Press `Ctrl+Space` to open the list and `Tab` to move to the next field after insertion.
+
+The [example](examples/packet_blocks.ceru) imports the number parser with `import "std:num" as num;`. Its `inspect` function uses the default values of all four snippets.
+
+| Prefix | Role in the example | Tested with Cerune |
+| --- | --- | --- |
+| `bindelse` | Extract the integer returned by `num::parse_i64(text)` or return through `else` if parsing fails. | 0.12.0 and development build |
+| `defer` | Print `end` when the function exits, including on an early return. | Development build |
+| `unpair` | Unpack the quotient and remainder from division by four into `full` and `rest`. | Development build |
+| `ifval` | Use an `if` expression to select the block count based on the remainder. | Development build |
+
+With the development build, `cerune run examples/packet_blocks.ceru` prints `1`, `end`, `2`, `end`, `end` on successive lines. Four bytes need one block and five bytes need two. The input `"invalid"` produces only `end`.
 
 ## Before publishing
 
