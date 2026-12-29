@@ -1,0 +1,10 @@
+const FRAMES: i64 = 2;
+
+const fn samples(frames: i64) -> i64 {
+    return frames * 2;
+}
+
+const COUNT: i64 = samples(FRAMES);
+track: [i64; COUNT] = [7, 9, 12, 13];
+print(COUNT);
+print(samples(FRAMES) == array_len(track));

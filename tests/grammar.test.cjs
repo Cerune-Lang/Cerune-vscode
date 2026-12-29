@@ -305,11 +305,14 @@ test('context-sensitive markers, array operations and propagation', async () => 
   check(lines, 7, 'borrow', 'entity.name.function.call');
 });
 
-test('control snippet defaults match the packet block example', async () => {
+test('snippet defaults match the packet and stereo examples', async () => {
   const snippets = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'snippets', 'cerune.json'), 'utf8')));
-  const lines = await tokens(fs.readFileSync(path.join(__dirname, '..', 'examples', 'packet_blocks.ceru'), 'utf8'));
+  const example = name => fs.readFileSync(path.join(__dirname, '..', 'examples', name), 'utf8');
+  const lines = await tokens(example('packet_blocks.ceru') + '\n' + example('stereo.ceru'));
   const code = lines.map(({ line }) => line.trim());
   for (const [prefix, word, scope] of [
+    ['constfn', 'samples', 'entity.name.function'],
+    ['const', 'FRAMES', 'constant.other'],
     ['bindelse', 'Value', 'constant.other.enum'],
     ['defer', 'defer', 'keyword.control'],
     ['unpair', 'rest', 'variable.other.readwrite'],
@@ -324,6 +327,9 @@ test('control snippet defaults match the packet block example', async () => {
       assert.equal(defaults.get(index) ?? value, value, `${prefix} tab stop ${index}`);
       defaults.set(index, value);
       return value;
+    }).replace(/\$([1-9]\d*)/g, (_, index) => {
+      assert.ok(defaults.has(index), prefix + ' missing tab stop ' + index);
+      return defaults.get(index);
     });
     assert.ok(defaults.has('1'), prefix);
     const expected = expanded.split('\n').map(line => line.trim());
@@ -332,6 +338,16 @@ test('control snippet defaults match the packet block example', async () => {
     assert.deepEqual(code.slice(start, start + expected.length), expected, prefix);
     check(lines, start, word, scope);
   }
+});
+
+test('public constant functions keep declarations and calls distinct', async () => {
+  const lines = await tokens('pub const fn samples(frames: i64) -> i64 { return frames * 2; }\nconst COUNT: i64 = samples(2);');
+  check(lines, 0, 'pub', 'storage.modifier');
+  check(lines, 0, 'const', 'storage.modifier');
+  check(lines, 0, 'fn', 'storage.type.function');
+  check(lines, 0, 'frames', 'variable.parameter');
+  check(lines, 0, 'i64', 'meta.function.return-type', 1);
+  check(lines, 1, 'samples', 'entity.name.function.call');
 });
 
 test('existing sample tokenizes without errors', async () => {

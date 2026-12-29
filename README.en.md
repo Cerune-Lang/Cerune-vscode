@@ -48,6 +48,15 @@ The [example](examples/packet_blocks.ceru) imports the number parser with `impor
 
 With the development build, `cerune run examples/packet_blocks.ceru` prints `1`, `end`, `2`, `end`, `end` on successive lines. Four bytes need one block and five bytes need two. The input `"invalid"` produces only `end`.
 
+### Compute the length of an array
+
+The [stereo example](examples/stereo.ceru) counts the samples in two frames with a left and a right channel. Use a [development build with constant functions](https://github.com/Cerune-Lang/Cerune/pull/746).
+
+1. Insert `const` to set `FRAMES` to `2`. Each frame contains a pair of samples.
+2. Insert `constfn` to define `samples`. Editing the parameter name updates its use in the calculation. Changing its type also updates the return type.
+3. Use `const COUNT: i64 = samples(FRAMES);` to compute the array length.
+4. Run `cerune run examples/stereo.ceru` to see `4` and `true`. Use `cerune emit-ir examples/stereo.ceru` to find the call that sets the array length and the runtime call that checks it.
+
 ## Before publishing
 
 Update `publisher` in `package.json` to the VS Code Marketplace Publisher ID you want to use.
