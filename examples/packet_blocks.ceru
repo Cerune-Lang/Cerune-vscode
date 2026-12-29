@@ -1,0 +1,21 @@
+import "std:num" as num;
+
+fn finished() -> void {
+    print("end");
+}
+
+fn inspect(text: string) -> void {
+    defer finished();
+    num::ParseI64::Value { value: count } = num::parse_i64(text) else {
+        return;
+    };
+    if count < 0 { return; }
+
+    (full, rest): = (count / 4, count % 4);
+    blocks: = if rest == 0 { full } else { full + 1 };
+    print(blocks);
+}
+
+inspect("4");
+inspect("5");
+inspect("invalid");
