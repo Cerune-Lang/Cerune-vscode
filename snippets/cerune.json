@@ -72,5 +72,35 @@
       "}"
     ],
     "description": "Cerune match statement"
+  },
+  "Bind or return": {
+    "prefix": "bindelse",
+    "body": [
+      "${1:num::ParseI64::Value} { ${2:value}: ${3:count} } = ${4:num::parse_i64(text)} else {",
+      "\t${5:return;}",
+      "};$0"
+    ],
+    "description": "Bind a variant field or return on a mismatch"
+  },
+  "Defer a call": {
+    "prefix": "defer",
+    "body": [
+      "defer ${1:finished()};$0"
+    ],
+    "description": "Run a function when leaving the current scope"
+  },
+  "Unpack a pair": {
+    "prefix": "unpair",
+    "body": [
+      "(${1:full}, ${2:rest}): = ${3:(count / 4, count % 4)};$0"
+    ],
+    "description": "Bind both values of a pair"
+  },
+  "If expression": {
+    "prefix": "ifval",
+    "body": [
+      "${1:blocks}: = if ${2:rest == 0} { ${3:full} } else { ${4:full + 1} };$0"
+    ],
+    "description": "Choose a value with an if expression"
   }
 }
