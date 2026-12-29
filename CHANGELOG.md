@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `constfn` and `const` snippets with a [stereo array example](examples/stereo.ceru) for the development compiler.
 - Add `bindelse`, `defer`, `unpair` and `ifval` snippets with a [packet sizing example](examples/packet_blocks.ceru) for the Cerune development build.
 - Highlight contextual `defer`, generic enum variants and nested tuple types in signatures, bindings and type arguments.
 - Keep nested function types inside their parameter lists. Highlight function references, captures, borrowed slices, array operations, extern declarations and error propagation.

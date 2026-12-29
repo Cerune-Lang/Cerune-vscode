@@ -48,6 +48,15 @@ Cerune 0.12.0 で `cerune run examples/predicates.ceru` を実行すると、正
 
 開発版で `cerune run examples/packet_blocks.ceru` を実行すると、`1`、`end`、`2`、`end`、`end` の順に 1 行ずつ表示されます。4 バイトには 1 ブロック、5 バイトには 2 ブロックが必要です。`"invalid"` では `end` だけが表示されます。
 
+### 計算した値を配列の長さに使う
+
+[ステレオの作例](examples/stereo.ceru) は左右の音を 1 組として、2 組で何個の値が必要かを求めます。[定数関数に対応する開発版](https://github.com/Cerune-Lang/Cerune/pull/746) で試せます。
+
+1. `const` で左右の音を何組使うかを `FRAMES` に指定します。初期値は `2` です。
+2. `constfn` で `samples` を作ります。引数名は計算式にも、引数の型は戻り値にも反映されます。
+3. `const COUNT: i64 = samples(FRAMES);` で配列に必要な要素数を求めます。
+4. `cerune run examples/stereo.ceru` は `4` と `true` を表示します。`cerune emit-ir examples/stereo.ceru` では、配列の長さを決めた呼出しと、実行時に長さを確かめる呼出しを追えます。
+
 ## Grammar の回帰テスト
 
 開発時のみ `npm install --ignore-scripts` と `npm test` を実行します。VS Code と同じ TextMate / Oniguruma エンジンでスコープを検査します。名前解決を必要とする曖昧な構文の分類は近似であり、LSP による意味解析ではありません。

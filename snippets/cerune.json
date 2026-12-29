@@ -8,6 +8,22 @@
     ],
     "description": "Cerune function"
   },
+  "Constant function": {
+    "prefix": "constfn",
+    "body": [
+      "const fn ${1:samples}(${2:frames}: ${3:i64}) -> $3 {",
+      "\treturn $2 * ${4:2};",
+      "}$0"
+    ],
+    "description": "Compute a scalar in constant initializers and at runtime (Cerune development build)"
+  },
+  "Typed constant": {
+    "prefix": "const",
+    "body": [
+      "const ${1:FRAMES}: ${2:i64} = ${3:2};$0"
+    ],
+    "description": "Name a value computed during compilation"
+  },
   "Type": {
     "prefix": "type",
     "body": [
