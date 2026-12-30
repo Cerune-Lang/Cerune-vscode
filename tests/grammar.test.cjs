@@ -393,11 +393,17 @@ test('indent on block headers and align else while preserving brace rules', () =
     'fn f(x: i64) -> i64 {', 'if ready {', 'pub const fn f(x: i64) -> i64:',
     ') -> data::Entry: // result', '    for (item: i64 in items):', 'while ready:',
     'if (ok) {', 'else if (count > 1):', 'while (remaining > 0):',
+    '    num::ParseI64::Value { value: age } = num::parse_i64(text) else:',
+    'let E::Some{x:n} = if ok { a } else { b } else: // fallback',
+    '    opt::Option::<string>::Some { value: text } = load("https://") else:',
     'if url == "https://":', 'else:', '    else if count > 1: // again',
   ]) assert.match(line, increase);
   for (const line of [
     'let x:', 'fn f(x:', 'name::', 'if module::', 'if ok // later:',
     '// if ready:', 'print("while ready:");', 'result: = value;',
+    'let E::Some {x:n} = "else:";', 'E::A {} = value // else:',
+    'E::A {} == e else:', 'E::A {} = value else::', 'E::A {} = somelse:',
+    '// E::A {} = value else:', 'x: = f() else:', 'E::A {} = x;',
   ]) assert.doesNotMatch(line, increase);
   for (const line of ['}', '    else:', '    else if ready:', 'else if (ok):']) assert.match(line, decrease);
   for (const line of ['elsewhere:', 'else {', 'if ready:']) assert.doesNotMatch(line, decrease);
@@ -459,6 +465,7 @@ test('snippet defaults match the running examples', async () => {
     ['constfn', 'samples', 'entity.name.function'],
     ['const', 'FRAMES', 'constant.other'],
     ['bindelse', 'Value', 'constant.other.enum'],
+    ['bindindent', 'Value', 'constant.other.enum'],
     ['defer', 'defer', 'keyword.control'],
     ['unpair', 'rest', 'variable.other.readwrite'],
     ['ifval', 'if', 'keyword.control'],
@@ -482,7 +489,7 @@ test('snippet defaults match the running examples', async () => {
     const start = code.indexOf(expected[0]);
     assert.notEqual(start, -1, `${prefix}: ${expanded}`);
     assert.deepEqual(code.slice(start, start + expected.length), expected, prefix);
-    if (prefix === 'ifindent') {
+    if (prefix === 'ifindent' || prefix === 'bindindent') {
       const body = lines.slice(start, start + expected.length).map(({ line }) => line.trimEnd());
       assert.deepEqual(body, expanded.split('\n').map(line => '    ' + line));
     }

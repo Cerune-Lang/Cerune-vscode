@@ -1,9 +1,16 @@
+import "std:num" as num;
+
 fn fare(age: i64) -> i64:
     if age < 12:
         return 100;
     else:
         return 200;
 
-ages: [i64; 3] = [8, 12, 32];
-for (age: i64 in borrow ages):
+fn show_fare(text: string) -> void:
+    num::ParseI64::Value { value: age } = num::parse_i64(text) else:
+        return;
     print(fare(age));
+
+ages: [string; 4] = ["8", "?", "12", "32"];
+for (text: string in borrow ages):
+    show_fare(text);

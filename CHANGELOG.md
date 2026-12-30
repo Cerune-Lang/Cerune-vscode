@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Indent the next line after a single-line binding ending in `else:`. Use `bindindent` in the [fare example](examples/fares.ceru) with the Cerune 0.14 development compiler.
 - Highlight type aliases and nested type arguments. Try `typealias`, `predicate` and `ifall` in the [parcel example](examples/parcel_checks.ceru) with the development compiler.
 - Highlight indented blocks and add `ifindent` with a [fare example](examples/fares.ceru). Keep brace snippets available for Cerune 0.13.0.
 - Highlight `array_empty::<T>()` and `array_repeat::<T>(value, count)` as built-in calls.

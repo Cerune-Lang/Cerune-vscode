@@ -55,6 +55,8 @@ Try the [fare example](examples/fares.ceru) with a development build for Cerune 
 
 Inside the function, select `ifindent` to return 100 for ages below 12 and 200 for everyone else. Align `else:` with `if`. Run `cerune run examples/fares.ceru` to see the fares for ages 8, 12 and 32 in order, one per line. The amounts are `100`, `200` and `200`.
 
+In `show_fare`, choose `bindindent`. A successful conversion binds `age` and the function prints the fare. For `"?"`, the `return;` under `else:` hands control back to the loop. With the pattern and the value on one line, pressing Enter after `else:` indents the next line.
+
 For Cerune 0.13.0, choose the brace snippets such as `fn`, `if` and `forin`. To see the same example with braces, run `cerune fmt examples/fares.ceru --blocks braces` with the development build.
 
 ### Give a type a name and check parcel weights
