@@ -1,0 +1,9 @@
+fn fare(age: i64) -> i64:
+    if age < 12:
+        return 100;
+    else:
+        return 200;
+
+ages: [i64; 3] = [8, 12, 32];
+for (age: i64 in borrow ages):
+    print(fare(age));

@@ -10,7 +10,7 @@ VS Code language support for Cerune (`.ceru`).
 - TextMate syntax highlighting
 - `//` line comments, nested `/* ... */` comments and the Toggle Block Comment command
 - bracket and quote auto-closing
-- brace-based indentation
+- indentation after opening braces and after a final `:` on function, branch and loop headers
 - basic Cerune snippets
 - highlighting for keywords, primitive types, literals, built-ins, declarations, function calls, enum variants, and field access
 - contextual highlighting of `defer` as a keyword in `defer release(id);` and a function name in `defer(id);`
@@ -47,6 +47,14 @@ The [example](examples/packet_blocks.ceru) imports the number parser with `impor
 | `ifval` | Use an `if` expression to select the block count based on the remainder. | Development build |
 
 With the development build, `cerune run examples/packet_blocks.ceru` prints `1`, `end`, `2`, `end`, `end` on successive lines. Four bytes need one block and five bytes need two. The input `"invalid"` produces only `end`.
+
+### Use indentation to choose a fare
+
+Try the [fare example](examples/fares.ceru) with a development build for Cerune 0.14.0. Set VS Code to insert spaces. Pressing Enter after the final `:` in `fn fare(age: i64) -> i64:` indents the next line.
+
+Inside the function, select `ifindent` to return 100 for ages below 12 and 200 for everyone else. Align `else:` with `if`. Run `cerune run examples/fares.ceru` to see the fares for ages 8, 12 and 32 in order, one per line. The amounts are `100`, `200` and `200`.
+
+For Cerune 0.13.0, choose the brace snippets such as `fn`, `if` and `forin`. To see the same example with braces, run `cerune fmt examples/fares.ceru --blocks braces` with the development build.
 
 ### Compute the length of an array
 

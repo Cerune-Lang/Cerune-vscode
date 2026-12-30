@@ -51,6 +51,16 @@
     ],
     "description": "Cerune if statement"
   },
+  "Indented if and else": {
+    "prefix": "ifindent",
+    "body": [
+      "if ${1:age < 12}:",
+      "    ${2:return 100;}",
+      "else:",
+      "    ${3:return 200;}$0"
+    ],
+    "description": "Choose a return value using indented blocks (Cerune 0.14)"
+  },
   "While": {
     "prefix": "while",
     "body": [
