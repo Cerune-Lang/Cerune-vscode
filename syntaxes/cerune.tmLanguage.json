@@ -130,7 +130,7 @@
         },
         {
           "begin": "\\b(fn)(?:\\s+([A-Za-z_][A-Za-z0-9_]*)|(?=\\s*\\[))",
-          "end": "(?=[{;])|(?=^\\s*(?:pub\\s+)?(?:fn|type|enum)\\b)",
+          "end": "(?=[{;])|(?=^\\s*(?:pub\\s+)?(?:fn|type|enum)\\b)|((?<!:):(?!:))",
           "patterns": [
             {
               "include": "#comments"
@@ -212,7 +212,7 @@
             },
             {
               "begin": "->",
-              "end": "(?=[{;])",
+              "end": "(?=[{;]|(?<!:):(?!:))",
               "patterns": [
                 {
                   "include": "#type-atoms"
@@ -233,6 +233,11 @@
             },
             "2": {
               "name": "entity.name.function.cerune"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.block.begin.cerune"
             }
           }
         },
@@ -400,6 +405,24 @@
     "keywords": {
       "patterns": [
         {
+          "match": "\\b(if|else|while|for)\\b((?:[^/\"\\n]|/(?!/)|\"(?:[^\"\\\\]|\\\\.)*\")*)(?<!:)(:)(?=\\s*(?://|/\\*|$))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.cerune"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
+            },
+            "3": {
+              "name": "punctuation.section.block.begin.cerune"
+            }
+          }
+        },
+        {
           "match": "\\b(?:if|else|while|for|in|match|return|break|continue)\\b",
           "name": "keyword.control.cerune"
         },
@@ -464,7 +487,7 @@
           "name": "support.function.builtin.cerune"
         },
         {
-          "match": "\\barray_repeat(?=\\s*::\\s*<)",
+          "match": "\\b(?:array_repeat|array_empty)(?=\\s*::\\s*<)",
           "name": "support.function.builtin.cerune"
         }
       ]
@@ -491,6 +514,17 @@
     },
     "properties": {
       "patterns": [
+        {
+          "match": "(\\.(?!\\.))\\s*([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:\\(|::\\s*<))",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.cerune"
+            },
+            "2": {
+              "name": "entity.name.function.call.cerune"
+            }
+          }
+        },
         {
           "match": "(\\.(?!\\.))\\s*([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {

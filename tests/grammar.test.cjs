@@ -279,6 +279,80 @@ test('function values, typed captures and borrowed slices in the running example
   check(lines, line('keep = above'), 'above', 'entity.name.function.call');
 });
 
+test('indented function and control headers keep types, conditions and statements distinct', async () => {
+  const lines = await tokens([
+    'pub fn first<T, const N: i64>(',
+    '    items: [T; N], key: data::Key',
+    ') -> data::Entry: // first match',
+    '    for (item: T in borrow items):',
+    '        if item.key == key:',
+    '            return item;',
+    '    return fallback(key);',
+    'while ready: // next:',
+    '    print("go");',
+    'if url == "https://":',
+    '    print(url);',
+    'else if retries < 2:',
+    '    retry();',
+    'else:',
+    '    stop();',
+  ].join('\n'));
+  check(lines, 0, 'N', 'variable.parameter');
+  check(lines, 1, 'Key', 'entity.name.type');
+  check(lines, 2, 'Entry', 'meta.function.return-type');
+  check(lines, 2, ':', 'punctuation.accessor');
+  check(lines, 2, ':', 'punctuation.section.block.begin', 2);
+  check(lines, 2, 'first match', 'comment.line.double-slash');
+  check(lines, 3, 'for', 'keyword.control');
+  check(lines, 3, 'borrow', 'storage.modifier');
+  check(lines, 3, ':', 'punctuation.separator.type');
+  check(lines, 3, ':', 'punctuation.section.block.begin', 1);
+  check(lines, 4, 'key', 'variable.other.property');
+  check(lines, 4, 'key', 'variable.other.readwrite', 1);
+  check(lines, 5, 'return', 'keyword.control');
+  check(lines, 6, 'fallback', 'entity.name.function.call');
+  check(lines, 7, 'next:', 'comment.line.double-slash');
+  check(lines, 9, 'https://', 'string.quoted.double');
+  check(lines, 9, ':', 'punctuation.section.block.begin', 1);
+  for (const i of [4, 7, 11, 13]) check(lines, i, ':', 'punctuation.section.block.begin');
+  check(lines, 11, 'if', 'keyword.control');
+});
+
+test('indent on block headers and align else while preserving brace rules', () => {
+  const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'language-configuration.json'), 'utf8'));
+  const increase = new RegExp(config.indentationRules.increaseIndentPattern);
+  const decrease = new RegExp(config.indentationRules.decreaseIndentPattern);
+  for (const line of [
+    'fn f(x: i64) -> i64 {', 'if ready {', 'pub const fn f(x: i64) -> i64:',
+    ') -> data::Entry: // result', '    for (item: i64 in items):', 'while ready:',
+    'if url == "https://":', 'else:', '    else if count > 1: // again',
+  ]) assert.match(line, increase);
+  for (const line of [
+    'let x:', 'fn f(x:', 'name::', 'if module::', 'if ok // later:',
+    '// if ready:', 'print("while ready:");', 'result: = value;',
+  ]) assert.doesNotMatch(line, increase);
+  for (const line of ['}', '    else:', '    else if ready:']) assert.match(line, decrease);
+  for (const line of ['elsewhere:', 'else {', 'if ready:']) assert.doesNotMatch(line, decrease);
+});
+
+test('generic array creation and standard module calls', async () => {
+  const lines = await tokens([
+    'items: = array_empty::<data::Entry>();',
+    'counts: = array_repeat::<i64>(0, 2);',
+    'weights: = t::map(borrow items, weigh);',
+    'total: = t::fold(borrow weights, 0, fn add);',
+    'print(fmt::decimal_i64_padded(-3, 3));',
+    'print(fmt::decimal_u64_padded(7u64, 4));',
+    'print(fmt::hex_u64_padded(10u64, 2));',
+  ].join('\n'));
+  check(lines, 0, 'array_empty', 'support.function.builtin');
+  check(lines, 0, 'Entry', 'meta.type.arguments');
+  check(lines, 1, 'array_repeat', 'support.function.builtin');
+  check(lines, 3, 'add', 'variable.function');
+  const calls = ['map', 'fold', 'decimal_i64_padded', 'decimal_u64_padded', 'hex_u64_padded'];
+  calls.forEach((name, i) => check(lines, i + 2, name, 'entity.name.function.call'));
+});
+
 test('context-sensitive markers, array operations and propagation', async () => {
   const lines = await tokens([
     'borrow: i64 = 1; extern: i64 = borrow;',
@@ -305,10 +379,10 @@ test('context-sensitive markers, array operations and propagation', async () => 
   check(lines, 7, 'borrow', 'entity.name.function.call');
 });
 
-test('snippet defaults match the packet and stereo examples', async () => {
+test('snippet defaults match the packet, stereo and fare examples', async () => {
   const snippets = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'snippets', 'cerune.json'), 'utf8')));
   const example = name => fs.readFileSync(path.join(__dirname, '..', 'examples', name), 'utf8');
-  const lines = await tokens(example('packet_blocks.ceru') + '\n' + example('stereo.ceru'));
+  const lines = await tokens(['packet_blocks.ceru', 'stereo.ceru', 'fares.ceru'].map(example).join('\n'));
   const code = lines.map(({ line }) => line.trim());
   for (const [prefix, word, scope] of [
     ['constfn', 'samples', 'entity.name.function'],
@@ -317,6 +391,7 @@ test('snippet defaults match the packet and stereo examples', async () => {
     ['defer', 'defer', 'keyword.control'],
     ['unpair', 'rest', 'variable.other.readwrite'],
     ['ifval', 'if', 'keyword.control'],
+    ['ifindent', 'if', 'keyword.control'],
   ]) {
     const matches = snippets.filter(snippet => snippet.prefix === prefix);
     assert.equal(matches.length, 1, prefix);
@@ -336,6 +411,10 @@ test('snippet defaults match the packet and stereo examples', async () => {
     const start = code.indexOf(expected[0]);
     assert.notEqual(start, -1, `${prefix}: ${expanded}`);
     assert.deepEqual(code.slice(start, start + expected.length), expected, prefix);
+    if (prefix === 'ifindent') {
+      const body = lines.slice(start, start + expected.length).map(({ line }) => line.trimEnd());
+      assert.deepEqual(body, expanded.split('\n').map(line => '    ' + line));
+    }
     check(lines, start, word, scope);
   }
 });
@@ -348,6 +427,18 @@ test('public constant functions keep declarations and calls distinct', async () 
   check(lines, 0, 'frames', 'variable.parameter');
   check(lines, 0, 'i64', 'meta.function.return-type', 1);
   check(lines, 1, 'samples', 'entity.name.function.call');
+});
+
+test('calls after a dot keep adjacent fields and tuple indices', async () => {
+  const lines = await tokens('x.add(3);\nx.add;\nitems[0].total.add(3)._1;\nx.add::<i64>(3);');
+  check(lines, 0, '.', 'punctuation.accessor');
+  check(lines, 0, 'add', 'entity.name.function.call');
+  check(lines, 1, 'add', 'variable.other.property');
+  check(lines, 2, 'total', 'variable.other.property');
+  check(lines, 2, 'add', 'entity.name.function.call');
+  check(lines, 2, '_1', 'variable.other.property');
+  check(lines, 3, 'add', 'entity.name.function.call');
+  check(lines, 3, 'i64', 'meta.type.arguments');
 });
 
 test('existing sample tokenizes without errors', async () => {
