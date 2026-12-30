@@ -22,8 +22,9 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 | --- | --- |
 | [基本構文](examples/syntax-sample.ceru) | 入れ子のコメント、配列、型変換 |
 | [条件に合う数を数える](examples/predicates.ceru) | 読み取り専用のスライス、関数型、しきい値を覚える関数 |
+| [荷物の重さを調べる](examples/parcel_checks.ceru) | 型の別名、条件を囲む丸括弧、条件に合う重さの抽出（開発版） |
 
-Cerune 0.12.0 で `cerune run examples/predicates.ceru` を実行すると、正の数が 3 個、2 より大きい数が 2 個と表示されます。`cerune emit-ir examples/predicates.ceru` の出力で `$capture_0` を探すと、関数が覚えたしきい値の格納先を確認できます。
+Cerune 0.12.0 と 0.13.0 で `cerune run examples/predicates.ceru` を実行すると、正の数が 3 個、2 より大きい数が 2 個と表示されます。`cerune emit-ir examples/predicates.ceru` の出力で `$capture_0` を探すと、関数が覚えたしきい値の格納先を確認できます。
 
 ## ローカルで試す
 
@@ -55,6 +56,36 @@ Cerune 0.14.0 向けの開発版で [運賃の作例](examples/fares.ceru) を�
 関数の中で `ifindent` を選ぶと、12 歳未満なら 100、それ以外なら 200 を返す条件が入ります。`else:` は `if` と同じ位置にそろえます。`cerune run examples/fares.ceru` は 8 歳、12 歳、32 歳の運賃を順に `100`、`200`、`200` と表示します。
 
 Cerune 0.13.0 では波括弧を使う `fn`、`if`、`forin` などのスニペットを選びます。開発版の `cerune fmt examples/fares.ceru --blocks braces` で、この作例を波括弧で書いた形も確認できます。
+
+### 型に別名を付けて荷物を調べる
+
+[荷物の作例](examples/parcel_checks.ceru)では、500 g 以下の荷物を選びます。Cerune 0.14.0 向けの開発版で試せます。
+
+| 入力 | 作例に入るコードと使い方 |
+| --- | --- |
+| `typealias` | `type Mass = i64;` で、重さを表す整数に `Mass` という名前を付けます。 |
+| `predicate` | `type Predicate<T> = fn(T) -> bool;` で、値を一つ受け取って条件に合うかを返す関数の型に名前を付けます。`Predicate<Mass>` なら重さを調べます。 |
+| `ifall` | `std:collections::transform` を `t` として読み込み、`weights` と判定用の関数 `keep` を用意してから使います。`all` で全件、`any` で少なくとも 1 件が条件に合うかを調べ、一部だけが合うときに `filter` で重さを集めます。 |
+
+`cerune run examples/parcel_checks.ceru` では、入力順に `[500, 480, 500]` と表示されます。`fits` の上限を `700` に変えると `all fit`、`400` に変えると `none fit` です。`ifall` の入力中に `weights` を編集すると、3 か所の配列名が一緒に変わります。
+
+### 条件を丸括弧で囲む
+
+`ifindent` は `if age < 12:`、`ifall` は `if (t::all(borrow weights, keep)) {` で始まります。条件全体を囲む丸括弧は、波括弧と字下げのどちらの書き方でも使えます。開発版で次のコマンドを実行すると、整形結果を画面で確認できます。
+
+```sh
+cerune fmt examples/fares.ceru --conditions parenthesized
+cerune fmt examples/parcel_checks.ceru --conditions bare
+```
+
+プロジェクトでは `Cerune.toml` の `[syntax]` で `if` 文、`else if`、`while`、`if` 式の条件の書き方を指定します。たとえば、荷物の作例をアプリの `src/main.ceru` に使い、次の設定を加えます。プロジェクトのルートで `cerune project check --manifest Cerune.toml --allow-read .` を実行すると、`ifall` が挿入した条件が設定に合うことを確かめられます。
+
+```toml
+[syntax]
+conditions = "parenthesized"
+```
+
+`parenthesized` は条件全体を丸括弧で囲み、`bare` は読み取りに必要な括弧だけを残します。既定の `either` では両方使えます。単独のファイルで今の表記を保つには `--conditions preserve` を使います。
 
 ### 計算した値を配列の長さに使う
 

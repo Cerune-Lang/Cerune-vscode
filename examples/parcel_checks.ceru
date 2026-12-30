@@ -1,0 +1,21 @@
+import "std:collections::transform" as t;
+
+type Mass = i64;
+type Predicate<T> = fn(T) -> bool;
+
+fn fits(grams: Mass) -> bool {
+    return grams <= 500;
+}
+
+fn main() -> void {
+    weights: [Mass; 5] = [500, 550, 480, 700, 500];
+    keep: Predicate<Mass> = fn fits;
+
+    if (t::all(borrow weights, keep)) {
+        print("all fit");
+    } else if (t::any(borrow weights, keep)) {
+        print(t::filter(borrow weights, keep));
+    } else {
+        print("none fit");
+    }
+}

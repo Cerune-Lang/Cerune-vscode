@@ -136,39 +136,7 @@
               "include": "#comments"
             },
             {
-              "begin": "<",
-              "end": ">|(?=[({;])",
-              "patterns": [
-                {
-                  "include": "#comments"
-                },
-                {
-                  "match": "\\b(const)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*(i64)\\b",
-                  "captures": {
-                    "1": {
-                      "name": "storage.modifier.cerune"
-                    },
-                    "2": {
-                      "name": "variable.parameter.cerune"
-                    },
-                    "3": {
-                      "name": "punctuation.separator.type.cerune"
-                    },
-                    "4": {
-                      "name": "support.type.primitive.cerune"
-                    }
-                  }
-                },
-                {
-                  "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
-                  "name": "entity.name.type.parameter.cerune"
-                },
-                {
-                  "match": ",",
-                  "name": "punctuation.separator.comma.cerune"
-                }
-              ],
-              "name": "meta.type.parameters.cerune"
+              "include": "#type-parameters"
             },
             {
               "begin": "\\[",
@@ -240,6 +208,34 @@
               "name": "punctuation.section.block.begin.cerune"
             }
           }
+        },
+        {
+          "name": "meta.type.alias.cerune",
+          "begin": "\\b(type)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(<[^<>{};\\n]*>))?\\s*(=)(?!=)",
+          "end": "(?=[;{}])|(?=^\\s*(?:pub\\s+)?(?:fn\\s+[A-Za-z_]|type\\b|enum\\b|const\\b))",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.cerune"
+            },
+            "2": {
+              "name": "entity.name.type.cerune"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#type-parameters"
+                }
+              ]
+            },
+            "4": {
+              "name": "keyword.operator.cerune"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#type-atoms"
+            }
+          ]
         },
         {
           "begin": "\\b(type)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\{)",
@@ -600,6 +596,33 @@
           "include": "#comments"
         },
         {
+          "begin": "<",
+          "end": ">|(?=[;{})=])",
+          "patterns": [
+            {
+              "include": "#type-atoms"
+            },
+            {
+              "include": "#numbers"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.comma.cerune"
+            }
+          ],
+          "name": "meta.type.arguments.cerune",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.typeparameters.begin.cerune"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.typeparameters.end.cerune"
+            }
+          }
+        },
+        {
           "begin": "\\b(fn)\\s*(\\()",
           "end": "\\)|(?=[;{}=])",
           "patterns": [
@@ -882,7 +905,7 @@
     "bindings": {
       "patterns": [
         {
-          "begin": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)(?=\\s*(?:=|fn\\s*\\(|(?:[A-Za-z_][A-Za-z0-9_]*(?:\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*)?|\\[[^=\\n{}]*\\]|\\([^=\\n{}]*\\))\\s*(?:=(?!=)|\\bin\\b)))",
+          "begin": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!:)(?=\\s*(?:=|fn\\s*\\(|(?:[A-Za-z_][A-Za-z0-9_]*(?:\\s*::\\s*[A-Za-z_][A-Za-z0-9_]*)?(?:\\s*<(?:[\\w\\s<>,;()\\[\\]]|::|->)+>)?|\\[[^=\\n{}]*\\]|\\([^=\\n{}]*\\))\\s*(?:=(?!=)|\\bin\\b)))",
           "end": "(?==|\\bin\\b|[{}])",
           "patterns": [
             {
@@ -977,6 +1000,41 @@
           "name": "punctuation.separator.comma.cerune"
         }
       ]
+    },
+    "type-parameters": {
+      "begin": "<",
+      "end": ">|(?=[({;])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\b(const)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(:)\\s*(i64)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.cerune"
+            },
+            "2": {
+              "name": "variable.parameter.cerune"
+            },
+            "3": {
+              "name": "punctuation.separator.type.cerune"
+            },
+            "4": {
+              "name": "support.type.primitive.cerune"
+            }
+          }
+        },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",
+          "name": "entity.name.type.parameter.cerune"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.cerune"
+        }
+      ],
+      "name": "meta.type.parameters.cerune"
     }
   }
 }

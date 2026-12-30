@@ -128,5 +128,32 @@
       "${1:blocks}: = if ${2:rest == 0} { ${3:full} } else { ${4:full + 1} };$0"
     ],
     "description": "Choose a value with an if expression"
+  },
+  "Type alias": {
+    "prefix": "typealias",
+    "body": [
+      "type ${1:Mass} = ${2:i64};$0"
+    ],
+    "description": "Give an existing type a name (Cerune development build)"
+  },
+  "Predicate type": {
+    "prefix": "predicate",
+    "body": [
+      "type ${1:Predicate}<${2:T}> = fn($2) -> bool;$0"
+    ],
+    "description": "Name a function type that tests one value (Cerune development build)"
+  },
+  "Check parcels": {
+    "prefix": "ifall",
+    "body": [
+      "if (${1:t}::all(borrow ${2:weights}, ${3:keep})) {",
+      "\t${4:print(\"all fit\");}",
+      "} else if ($1::any(borrow $2, $3)) {",
+      "\tprint($1::filter(borrow $2, $3));",
+      "} else {",
+      "\t${5:print(\"none fit\");}",
+      "}$0"
+    ],
+    "description": "Check all or some items and print partial matches with std:collections::transform (Cerune development build)"
   }
 }
