@@ -55,6 +55,8 @@ Cerune 0.14.0 向けの開発版で [運賃の作例](examples/fares.ceru) を�
 
 関数の中で `ifindent` を選ぶと、12 歳未満なら 100、それ以外なら 200 を返す条件が入ります。`else:` は `if` と同じ位置にそろえます。`cerune run examples/fares.ceru` は 8 歳、12 歳、32 歳の運賃を順に `100`、`200`、`200` と表示します。
 
+次に `show_fare` の中で `bindindent` を選びます。数値を読めたときだけ `age` を使って運賃を表示します。`"?"` のときは `else:` の下の `return;` で、呼び出し元のループに戻ります。パターンと値が同じ行にあるときは、末尾の `else:` で改行すると一段深くなります。
+
 Cerune 0.13.0 では波括弧を使う `fn`、`if`、`forin` などのスニペットを選びます。開発版の `cerune fmt examples/fares.ceru --blocks braces` で、この作例を波括弧で書いた形も確認できます。
 
 ### 型に別名を付けて荷物を調べる

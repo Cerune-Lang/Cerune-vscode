@@ -108,6 +108,14 @@
     ],
     "description": "Bind a variant field or return on a mismatch"
   },
+  "Indented bind or return": {
+    "prefix": "bindindent",
+    "body": [
+      "${1:num::ParseI64::Value} { ${2:value}: ${3:age} } = ${4:num::parse_i64(text)} else:",
+      "    ${5:return;}$0"
+    ],
+    "description": "Read a variant field or return from an indented fallback (Cerune 0.14)"
+  },
   "Defer a call": {
     "prefix": "defer",
     "body": [
