@@ -62,6 +62,44 @@ test('Nerune-shaped type declarations, parameters, module calls and array access
   check(lines, 5, 'dense_forward', 'entity.name.function.call');
 });
 
+test('type aliases reuse function, array and nested type arguments without changing record fields', async () => {
+  const lines = await tokens([
+    'pub type Mass = i64;',
+    'type Predicate<T> =',
+    '    fn(T) -> bool;',
+    'type Readings<T, U> = ([T; 3], units::Pair<T, U>);',
+    'type Batch { total: Mass, keep: Predicate<Mass> }',
+    'keep: Predicate<units::Mass> = fn fits;',
+    'fn check(pair: Pair<Predicate<Mass>, bool>, next: Mass) -> Mass { return next; }',
+    'state: = State { all: price < limit, any: value >= 1 };',
+    'type Unfinished = Mass',
+    'fn retry() -> void { print(0); }',
+  ].join('\n'));
+  check(lines, 0, 'Mass', 'entity.name.type');
+  check(lines, 0, '=', 'keyword.operator');
+  check(lines, 0, 'i64', 'support.type.primitive');
+  check(lines, 1, 'Predicate', 'meta.type.alias');
+  check(lines, 1, 'T', 'entity.name.type.parameter');
+  check(lines, 2, 'fn', 'storage.type.function');
+  check(lines, 2, 'T', 'entity.name.type');
+  check(lines, 2, 'bool', 'meta.type.alias');
+  check(lines, 3, '3', 'meta.type.array');
+  check(lines, 3, 'units', 'entity.name.namespace');
+  check(lines, 3, 'U', 'meta.type.arguments', 1);
+  check(lines, 4, 'Batch', 'meta.type.declaration');
+  check(lines, 4, 'keep', 'variable.other.property');
+  check(lines, 5, 'keep', 'meta.binding');
+  check(lines, 5, 'Mass', 'meta.type.arguments');
+  check(lines, 5, 'fits', 'variable.function');
+  check(lines, 6, 'bool', 'meta.type.arguments');
+  check(lines, 6, 'next', 'variable.parameter');
+  check(lines, 7, 'all', 'variable.other.property');
+  check(lines, 7, '<', 'keyword.operator');
+  check(lines, 7, 'any', 'variable.other.property');
+  check(lines, 7, '>=', 'keyword.operator');
+  check(lines, 9, 'retry', 'entity.name.function');
+});
+
 test('expression field labels and indexing are not type annotations', async () => {
   const lines = await tokens('result: Lookup = Lookup::Found { text: message };\nvalues[index] = other[index];\nimport "std:io" as io;\nvalue: io::ReadLine = io::read_line(8);');
   check(lines, 0, 'Lookup', 'entity.name.type');
@@ -318,6 +356,35 @@ test('indented function and control headers keep types, conditions and statement
   check(lines, 11, 'if', 'keyword.control');
 });
 
+test('parenthesized conditions and borrowed predicate calls keep their ordinary scopes', async () => {
+  const lines = await tokens([
+    'if (t::all(borrow weights, keep)):',
+    'else if (t::any(borrow weights, keep)):',
+    '    print(t::filter::<Mass>(borrow weights, keep));',
+    'while (remaining > 0):',
+    'value: = if (ready) { 1 } else { 2 };',
+    'filter: = any && all;',
+    'parenthesized: = bare;',
+    'print(settings.conditions);',
+    'print(orders.filter);',
+  ].join('\n'));
+  ['all', 'any', 'filter'].forEach((name, i) => {
+    check(lines, i, name, 'entity.name.function.call');
+    check(lines, i, 'borrow', 'storage.modifier');
+    check(lines, 5, name, 'variable.other.readwrite');
+  });
+  for (const i of [0, 1]) check(lines, i, ':', 'punctuation.section.block.begin', 2);
+  check(lines, 2, 'Mass', 'meta.type.arguments');
+  check(lines, 3, '>', 'keyword.operator');
+  check(lines, 3, ':', 'punctuation.section.block.begin');
+  check(lines, 4, 'if', 'keyword.control');
+  check(lines, 4, 'ready', 'variable.other.readwrite');
+  check(lines, 6, 'parenthesized', 'variable.other.readwrite');
+  check(lines, 6, 'bare', 'variable.other.readwrite');
+  check(lines, 7, 'conditions', 'variable.other.property');
+  check(lines, 8, 'filter', 'variable.other.property');
+});
+
 test('indent on block headers and align else while preserving brace rules', () => {
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'language-configuration.json'), 'utf8'));
   const increase = new RegExp(config.indentationRules.increaseIndentPattern);
@@ -325,13 +392,14 @@ test('indent on block headers and align else while preserving brace rules', () =
   for (const line of [
     'fn f(x: i64) -> i64 {', 'if ready {', 'pub const fn f(x: i64) -> i64:',
     ') -> data::Entry: // result', '    for (item: i64 in items):', 'while ready:',
+    'if (ok) {', 'else if (count > 1):', 'while (remaining > 0):',
     'if url == "https://":', 'else:', '    else if count > 1: // again',
   ]) assert.match(line, increase);
   for (const line of [
     'let x:', 'fn f(x:', 'name::', 'if module::', 'if ok // later:',
     '// if ready:', 'print("while ready:");', 'result: = value;',
   ]) assert.doesNotMatch(line, increase);
-  for (const line of ['}', '    else:', '    else if ready:']) assert.match(line, decrease);
+  for (const line of ['}', '    else:', '    else if ready:', 'else if (ok):']) assert.match(line, decrease);
   for (const line of ['elsewhere:', 'else {', 'if ready:']) assert.doesNotMatch(line, decrease);
 });
 
@@ -379,12 +447,15 @@ test('context-sensitive markers, array operations and propagation', async () => 
   check(lines, 7, 'borrow', 'entity.name.function.call');
 });
 
-test('snippet defaults match the packet, stereo and fare examples', async () => {
+test('snippet defaults match the running examples', async () => {
   const snippets = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'snippets', 'cerune.json'), 'utf8')));
   const example = name => fs.readFileSync(path.join(__dirname, '..', 'examples', name), 'utf8');
-  const lines = await tokens(['packet_blocks.ceru', 'stereo.ceru', 'fares.ceru'].map(example).join('\n'));
+  const lines = await tokens(['packet_blocks.ceru', 'stereo.ceru', 'fares.ceru', 'parcel_checks.ceru'].map(example).join('\n'));
   const code = lines.map(({ line }) => line.trim());
   for (const [prefix, word, scope] of [
+    ['typealias', 'Mass', 'entity.name.type'],
+    ['predicate', 'T', 'entity.name.type.parameter'],
+    ['ifall', 'all', 'entity.name.function.call'],
     ['constfn', 'samples', 'entity.name.function'],
     ['const', 'FRAMES', 'constant.other'],
     ['bindelse', 'Value', 'constant.other.enum'],

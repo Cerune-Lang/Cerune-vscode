@@ -22,8 +22,9 @@ VS Code language support for Cerune (`.ceru`).
 | --- | --- |
 | [Basic syntax](examples/syntax-sample.ceru) | Nested comments, arrays and conversions |
 | [Count matches](examples/predicates.ceru) | A borrowed slice, a function type and a function that remembers a threshold |
+| [Check parcel weights](examples/parcel_checks.ceru) | Type aliases, parenthesized conditions and filtering by weight (development build) |
 
-With Cerune 0.12.0, `cerune run examples/predicates.ceru` prints `3` for the positive numbers and `2` for those greater than two. Look for `$capture_0` in the output of `cerune emit-ir examples/predicates.ceru` to see where the function stores its threshold.
+With Cerune 0.12.0 and 0.13.0, `cerune run examples/predicates.ceru` prints `3` for the positive numbers and `2` for those greater than two. Look for `$capture_0` in the output of `cerune emit-ir examples/predicates.ceru` to see where the function stores its threshold.
 
 ## Try it locally
 
@@ -55,6 +56,36 @@ Try the [fare example](examples/fares.ceru) with a development build for Cerune 
 Inside the function, select `ifindent` to return 100 for ages below 12 and 200 for everyone else. Align `else:` with `if`. Run `cerune run examples/fares.ceru` to see the fares for ages 8, 12 and 32 in order, one per line. The amounts are `100`, `200` and `200`.
 
 For Cerune 0.13.0, choose the brace snippets such as `fn`, `if` and `forin`. To see the same example with braces, run `cerune fmt examples/fares.ceru --blocks braces` with the development build.
+
+### Give a type a name and check parcel weights
+
+Try the [parcel example](examples/parcel_checks.ceru) with a development build for Cerune 0.14.0. It selects parcels weighing at most 500 g.
+
+| Prefix | How to use it in the example |
+| --- | --- |
+| `typealias` | `type Mass = i64;` gives the integer type a name that describes a weight. |
+| `predicate` | `type Predicate<T> = fn(T) -> bool;` names the type of a function that tests one value. `Predicate<Mass>` tests a weight. |
+| `ifall` | Import `std:collections::transform` as `t` and define the array `weights` and the test function `keep`. The snippet checks whether all parcels fit with `all`, then whether any fit with `any`. If only some fit, `filter` collects their weights. |
+
+Run `cerune run examples/parcel_checks.ceru` to see `[500, 480, 500]` in input order. Change the limit in `fits` to `700` to see `all fit` or to `400` to see `none fit`. Editing `weights` while filling in `ifall` updates all three uses of the array name.
+
+### Put parentheses around conditions
+
+`ifindent` starts with `if age < 12:` and `ifall` starts with `if (t::all(borrow weights, keep)) {`. You can put parentheses around the whole condition with either braces or indentation. Preview the formatted source with these development compiler commands.
+
+```sh
+cerune fmt examples/fares.ceru --conditions parenthesized
+cerune fmt examples/parcel_checks.ceru --conditions bare
+```
+
+In a project, set `conditions` under `[syntax]` in `Cerune.toml` for `if` statements, `else if`, `while` and `if` expressions. For example, use the parcel program as the application’s `src/main.ceru` and add the setting below. Run `cerune project check --manifest Cerune.toml --allow-read .` from the project root to check that the conditions inserted by `ifall` match that setting.
+
+```toml
+[syntax]
+conditions = "parenthesized"
+```
+
+`parenthesized` encloses the whole condition. `bare` keeps parentheses needed to parse the expression. The default, `either`, allows both forms. For a single file, `--conditions preserve` keeps the current spelling.
 
 ### Compute the length of an array
 
