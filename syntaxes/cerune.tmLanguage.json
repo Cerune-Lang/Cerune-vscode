@@ -112,18 +112,24 @@
     "declarations": {
       "patterns": [
         {
-          "match": "\\b(fn)\\s+(?:([A-Za-z_][A-Za-z0-9_]*)\\s*(::)\\s*)?([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*[,;)\\]}])",
+          "match": "\\b(fn)\\s+((?:[A-Za-z_][A-Za-z0-9_]*\\s*::\\s*)*)([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*(?:[,;)\\]}.]|::\\s*<))",
           "captures": {
             "1": {
               "name": "storage.type.function.cerune"
             },
             "2": {
-              "name": "entity.name.namespace.cerune"
+              "patterns": [
+                {
+                  "match": "[A-Za-z_][A-Za-z0-9_]*",
+                  "name": "entity.name.namespace.cerune"
+                },
+                {
+                  "match": "::",
+                  "name": "punctuation.accessor.cerune"
+                }
+              ]
             },
             "3": {
-              "name": "punctuation.accessor.cerune"
-            },
-            "4": {
               "name": "variable.function.cerune"
             }
           }

@@ -317,6 +317,43 @@ test('function values, typed captures and borrowed slices in the running example
   check(lines, line('keep = above'), 'above', 'entity.name.function.call');
 });
 
+test('function values keep generic arguments, chained calls and following expressions', async () => {
+  const lines = await tokens([
+    'fn same<T>(a: T, b: T) -> bool => a == b;',
+    'equal: = fn same::<u64>;',
+    'print(same::<u64>(1, 2));',
+    'print(invoke(fn items::key::<T>, row));',
+    'print(fn add::<N>.invoke(3));',
+    'ops: = Ops::<K> { key: fn items::utils::key::<',
+    '    Row<(u8, [string; sizes::WIDTH])>, 2',
+    '>, keep: fn fits };',
+    'print(fn positive.invoke(5));',
+  ].join('\n'));
+  check(lines, 0, 'same', 'entity.name.function');
+  check(lines, 0, 'T', 'entity.name.type.parameter');
+  check(lines, 1, 'same', 'variable.function');
+  check(lines, 1, 'u64', 'support.type.primitive');
+  check(lines, 2, 'same', 'entity.name.function.call');
+  check(lines, 3, 'items', 'entity.name.namespace');
+  check(lines, 3, 'key', 'variable.function');
+  check(lines, 3, 'T', 'meta.type.arguments');
+  check(lines, 3, 'row', 'variable.other.readwrite');
+  check(lines, 4, 'N', 'meta.type.arguments');
+  check(lines, 4, 'invoke', 'entity.name.function.call');
+  check(lines, 4, '3', 'constant.numeric.integer');
+  check(lines, 5, 'items', 'entity.name.namespace');
+  check(lines, 5, 'utils', 'entity.name.namespace');
+  check(lines, 5, '::', 'punctuation.accessor', 2);
+  check(lines, 5, 'key', 'variable.function', 1);
+  check(lines, 6, 'u8', 'meta.type.tuple');
+  check(lines, 6, 'WIDTH', 'variable.other.constant');
+  check(lines, 6, '2', 'constant.numeric.integer');
+  check(lines, 7, 'keep', 'variable.other.property');
+  check(lines, 7, 'fits', 'variable.function');
+  check(lines, 8, 'positive', 'variable.function');
+  check(lines, 8, 'invoke', 'entity.name.function.call');
+});
+
 test('borrow looks past inline block comments before record and array names', async () => {
   const lines = await tokens([
     'fn sum(borrow/* source */batch: Batch<i64>, borrow /* weight */ weights: [i64]) -> i64 {',
