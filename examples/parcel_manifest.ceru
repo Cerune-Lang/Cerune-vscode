@@ -1,0 +1,24 @@
+type Batch<T> { weights: [T] }
+
+type BatchOps<T: Record> {
+    count: fn(borrow T) -> i64,
+    grams: fn(borrow T) -> i64,
+}
+
+fn count<T>(borrow batch: Batch<T>) -> i64 => array_len(batch.weights);
+
+fn total(borrow batch: Batch<i64>) -> i64 {
+    mut grams: i64 = 0;
+    for (weight: i64 in borrow batch.weights) {
+        grams = grams + weight;
+    }
+    return grams;
+}
+
+fn manifest<T: Record>(borrow batch: T, ops: BatchOps<T>) -> (i64, i64) {
+    return (invoke(ops.count, borrow batch), invoke(ops.grams, borrow batch));
+}
+
+shipment: = Batch::<i64> { weights: array_copy([300, 200, 400]) };
+ops: = BatchOps::<Batch<i64>> { count: fn count::<i64>, grams: fn total };
+print(manifest(borrow shipment, ops));

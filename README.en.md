@@ -23,6 +23,7 @@ VS Code language support for Cerune (`.ceru`).
 | [Basic syntax](examples/syntax-sample.ceru) | Nested comments, arrays and conversions |
 | [Count matches](examples/predicates.ceru) | A borrowed slice, a function type and a function that remembers a threshold |
 | [Check parcel weights](examples/parcel_checks.ceru) | Type aliases, parenthesized conditions and filtering by weight (development build) |
+| [Prepare a shipping manifest](examples/parcel_manifest.ceru) | The `T: Record` constraint and two functions that borrow the same record (development build) |
 
 With Cerune 0.12.0 and 0.13.0, `cerune run examples/predicates.ceru` prints `3` for the positive numbers and `2` for those greater than two. Look for `$capture_0` in the output of `cerune emit-ir examples/predicates.ceru` to see where the function stores its threshold.
 
@@ -77,6 +78,14 @@ Try the [parcel example](examples/parcel_checks.ceru) with a development build f
 Run `cerune run examples/parcel_checks.ceru` to see `[500, 480, 500]` in input order. Change the limit in `fits` to `700` to see `all fit` or to `400` to see `none fit`. Editing `weights` while filling in `ifall` updates all three uses of the array name.
 
 When a named `fn` or `const fn` contains only `return expression;`, you can write `=> expression;` after the return type. Run `cerune fmt examples/parcel_checks.ceru --function-bodies block` to see `fits` written with `return grams <= 500;`. Use `--function-bodies expression` to see the `=>` form. The `main` function keeps its braces because it runs several statements.
+
+### Group functions that borrow a shipment record
+
+Try the [shipping manifest example](examples/parcel_manifest.ceru) with a development build for Cerune 0.14.0. Select `recordops` to insert `BatchOps<T: Record>` with two fields, `count` for the number of boxes and `grams` for the total weight. Editing `T` updates both occurrences of `fn(borrow T) -> i64`.
+
+`T: Record` requires a named record such as `Batch<i64>` for `T`. The extension highlights `Record` as a constraint here and as a type name in `type Record { value: i64 }`. A function of type `fn(borrow T) -> i64` borrows a record. A function of type `fn(borrow [T]) -> i64` borrows a slice of an array. Both return an integer.
+
+The `manifest` function reads the same list of parcels with `invoke(ops.count, borrow batch)` and `invoke(ops.grams, borrow batch)`. Run `cerune run examples/parcel_manifest.ceru --array-heap-limit 24` to see `(3, 900)` for three boxes weighing 900 g in total. Both calls fit in the 24 bytes used by the array of three weights.
 
 ### Put parentheses around conditions
 
