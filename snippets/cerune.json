@@ -158,6 +158,16 @@
     ],
     "description": "Name a function type that tests one value (Cerune development build)"
   },
+  "Operations on a borrowed record": {
+    "prefix": "recordops",
+    "body": [
+      "type ${1:BatchOps}<${2:T}: Record> {",
+      "\t${3:count}: fn(borrow $2) -> ${4:i64},",
+      "\t${5:grams}: fn(borrow $2) -> ${6:i64},",
+      "}$0"
+    ],
+    "description": "Declare two functions that read the same record by borrowing it (Cerune 0.14 development build)"
+  },
   "Check parcels": {
     "prefix": "ifall",
     "body": [
