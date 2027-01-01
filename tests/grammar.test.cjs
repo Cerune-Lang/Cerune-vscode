@@ -461,6 +461,7 @@ test('snippet defaults match the running examples', async () => {
   for (const [prefix, word, scope] of [
     ['typealias', 'Mass', 'entity.name.type'],
     ['predicate', 'T', 'entity.name.type.parameter'],
+    ['fnexpr', '=>', 'keyword.operator'],
     ['ifall', 'all', 'entity.name.function.call'],
     ['constfn', 'samples', 'entity.name.function'],
     ['const', 'FRAMES', 'constant.other'],
@@ -495,6 +496,37 @@ test('snippet defaults match the running examples', async () => {
     }
     check(lines, start, word, scope);
   }
+});
+
+test('expression bodies start after the return type of named and constant functions', async () => {
+  const lines = await tokens([
+    'pub fn fits(grams: Mass) -> bool => grams <= 500;',
+    'const fn samples(frames: i64) -> i64 => frames * 2;',
+    'fn wrap<T>(item: T) -> Box<T>=> boxed::<T>(item);',
+    'fn same<T>(x: T, y: T) -> bool',
+    '    => x == y;',
+    'fn count() -> i64 { return samples(3); }',
+  ].join('\n'));
+  check(lines, 0, 'bool', 'meta.function.return-type');
+  check(lines, 0, '=>', 'keyword.operator');
+  check(lines, 0, 'grams', 'variable.other.readwrite', 1);
+  check(lines, 0, '<=', 'keyword.operator');
+  check(lines, 0, '500', 'constant.numeric.integer');
+  check(lines, 0, ';', 'punctuation.terminator.statement');
+  check(lines, 1, 'samples', 'entity.name.function');
+  check(lines, 1, '=>', 'keyword.operator');
+  check(lines, 1, 'frames', 'variable.other.readwrite', 1);
+  check(lines, 1, '*', 'keyword.operator');
+  check(lines, 2, 'Box', 'meta.function.return-type');
+  check(lines, 2, '=>', 'keyword.operator');
+  check(lines, 2, 'boxed', 'entity.name.function.call');
+  check(lines, 2, 'item', 'variable.other.readwrite', 1);
+  check(lines, 3, 'bool', 'meta.function.return-type');
+  check(lines, 4, '=>', 'keyword.operator');
+  check(lines, 4, '==', 'keyword.operator');
+  check(lines, 4, 'y', 'variable.other.readwrite');
+  check(lines, 5, 'count', 'entity.name.function');
+  check(lines, 5, 'samples', 'entity.name.function.call');
 });
 
 test('public constant functions keep declarations and calls distinct', async () => {

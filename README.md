@@ -67,9 +67,12 @@ Cerune 0.13.0 では波括弧を使う `fn`、`if`、`forin` などのスニペ�
 | --- | --- |
 | `typealias` | `type Mass = i64;` で、重さを表す整数に `Mass` という名前を付けます。 |
 | `predicate` | `type Predicate<T> = fn(T) -> bool;` で、値を一つ受け取って条件に合うかを返す関数の型に名前を付けます。`Predicate<Mass>` なら重さを調べます。 |
+| `fnexpr` | `fn fits(grams: Mass) -> bool => grams <= 500;` で、重さが 500 g 以下なら `true` を返します。引数名を編集すると、`=>` の右側でも名前が変わります。 |
 | `ifall` | `std:collections::transform` を `t` として読み込み、`weights` と判定用の関数 `keep` を用意してから使います。`all` で全件、`any` で少なくとも 1 件が条件に合うかを調べ、一部だけが合うときに `filter` で重さを集めます。 |
 
 `cerune run examples/parcel_checks.ceru` では、入力順に `[500, 480, 500]` と表示されます。`fits` の上限を `700` に変えると `all fit`、`400` に変えると `none fit` です。`ifall` の入力中に `weights` を編集すると、3 か所の配列名が一緒に変わります。
+
+`fn` や `const fn` で名前を付けた関数が `return 式;` の一文だけで値を返すときは、`=> 式;` と書けます。`cerune fmt examples/parcel_checks.ceru --function-bodies block` を実行すると、`fits` の中に `return grams <= 500;` を書いた形が表示されます。`--function-bodies expression` を選ぶと `=>` を使う形になります。複数の文を実行する `main` は波括弧のままです。
 
 ### 条件を丸括弧で囲む
 
@@ -80,14 +83,15 @@ cerune fmt examples/fares.ceru --conditions parenthesized
 cerune fmt examples/parcel_checks.ceru --conditions bare
 ```
 
-プロジェクトでは `Cerune.toml` の `[syntax]` で `if` 文、`else if`、`while`、`if` 式の条件の書き方を指定します。たとえば、荷物の作例をアプリの `src/main.ceru` に使い、次の設定を加えます。プロジェクトのルートで `cerune project check --manifest Cerune.toml --allow-read .` を実行すると、`ifall` が挿入した条件が設定に合うことを確かめられます。
+荷物の作例をアプリの `src/main.ceru` に使い、`Cerune.toml` に次の設定を加えます。プロジェクトのルートで `cerune project check --manifest Cerune.toml --allow-read .` を実行すると、`fits` が `=>` で値を返し、`ifall` が挿入した条件を丸括弧で囲んでいることを確かめられます。
 
 ```toml
 [syntax]
 conditions = "parenthesized"
+function_bodies = "expression"
 ```
 
-`parenthesized` は条件全体を丸括弧で囲み、`bare` は読み取りに必要な括弧だけを残します。既定の `either` では両方使えます。単独のファイルで今の表記を保つには `--conditions preserve` を使います。
+`conditions` は `if` 文、`else if`、`while`、`if` 式の条件に適用します。`parenthesized` は条件全体を丸括弧で囲み、`bare` は読み取りに必要な括弧だけを残します。`function_bodies` は `expression` で `=>` を、`block` で `return` 文を使います。どちらも既定の `either` で両方の表記を選べます。単独のファイルで今の表記を保つには `--conditions preserve --function-bodies preserve` を使います。
 
 ### 計算した値を配列の長さに使う
 
