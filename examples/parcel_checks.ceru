@@ -3,9 +3,7 @@ import "std:collections::transform" as t;
 type Mass = i64;
 type Predicate<T> = fn(T) -> bool;
 
-fn fits(grams: Mass) -> bool {
-    return grams <= 500;
-}
+fn fits(grams: Mass) -> bool => grams <= 500;
 
 fn main() -> void {
     weights: [Mass; 5] = [500, 550, 480, 700, 500];

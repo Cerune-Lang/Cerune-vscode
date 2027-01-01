@@ -8,6 +8,13 @@
     ],
     "description": "Cerune function"
   },
+  "Function returning one expression": {
+    "prefix": "fnexpr",
+    "body": [
+      "fn ${1:fits}(${2:grams}: ${3:Mass}) -> ${4:bool} => $2 ${5:<= 500};$0"
+    ],
+    "description": "Check whether a parcel fits the weight limit (Cerune 0.14 development build)"
+  },
   "Constant function": {
     "prefix": "constfn",
     "body": [

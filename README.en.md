@@ -67,9 +67,12 @@ Try the [parcel example](examples/parcel_checks.ceru) with a development build f
 | --- | --- |
 | `typealias` | `type Mass = i64;` gives the integer type a name that describes a weight. |
 | `predicate` | `type Predicate<T> = fn(T) -> bool;` names the type of a function that tests one value. `Predicate<Mass>` tests a weight. |
+| `fnexpr` | `fn fits(grams: Mass) -> bool => grams <= 500;` returns `true` for parcels up to 500 g. Editing the parameter name also updates the expression after `=>`. |
 | `ifall` | Import `std:collections::transform` as `t` and define the array `weights` and the test function `keep`. The snippet checks whether all parcels fit with `all`, then whether any fit with `any`. If only some fit, `filter` collects their weights. |
 
 Run `cerune run examples/parcel_checks.ceru` to see `[500, 480, 500]` in input order. Change the limit in `fits` to `700` to see `all fit` or to `400` to see `none fit`. Editing `weights` while filling in `ifall` updates all three uses of the array name.
+
+When a named `fn` or `const fn` contains only `return expression;`, you can write `=> expression;` after the return type. Run `cerune fmt examples/parcel_checks.ceru --function-bodies block` to see `fits` written with `return grams <= 500;`. Use `--function-bodies expression` to see the `=>` form. The `main` function keeps its braces because it runs several statements.
 
 ### Put parentheses around conditions
 
@@ -80,14 +83,15 @@ cerune fmt examples/fares.ceru --conditions parenthesized
 cerune fmt examples/parcel_checks.ceru --conditions bare
 ```
 
-In a project, set `conditions` under `[syntax]` in `Cerune.toml` for `if` statements, `else if`, `while` and `if` expressions. For example, use the parcel program as the application’s `src/main.ceru` and add the setting below. Run `cerune project check --manifest Cerune.toml --allow-read .` from the project root to check that the conditions inserted by `ifall` match that setting.
+Use the parcel program as the application’s `src/main.ceru` and add the settings below to `Cerune.toml`. Run `cerune project check --manifest Cerune.toml --allow-read .` from the project root to check that `fits` uses `=>` and the conditions inserted by `ifall` have parentheses.
 
 ```toml
 [syntax]
 conditions = "parenthesized"
+function_bodies = "expression"
 ```
 
-`parenthesized` encloses the whole condition. `bare` keeps parentheses needed to parse the expression. The default, `either`, allows both forms. For a single file, `--conditions preserve` keeps the current spelling.
+`conditions` applies to `if` statements, `else if`, `while` and `if` expressions. `parenthesized` encloses the whole condition. `bare` keeps parentheses needed to parse the expression. For `function_bodies`, choose `expression` to use `=>` or `block` to write a `return` statement. Both settings default to `either`, which allows both forms. For a single file, `--conditions preserve --function-bodies preserve` keeps the current spelling.
 
 ### Compute the length of an array
 
