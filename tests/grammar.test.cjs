@@ -297,6 +297,114 @@ test('function types retain parameters on both sides of the inner parentheses', 
   check(lines, 9, 'next', 'variable.parameter');
 });
 
+test('record operations keep borrowed parameter types and fields in the manifest', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'examples', 'parcel_manifest.ceru'), 'utf8');
+  const lines = await tokens(source);
+  const line = text => {
+    const index = lines.findIndex(entry => entry.line.includes(text));
+    assert.notEqual(index, -1, text);
+    return index;
+  };
+  const declaration = line('type BatchOps');
+  check(lines, declaration, 'BatchOps', 'entity.name.type');
+  check(lines, declaration, 'T', 'entity.name.type.parameter');
+  check(lines, declaration, 'Record', 'support.type.constraint');
+  for (const field of ['count', 'grams']) {
+    const row = line(field + ': fn(');
+    check(lines, row, field, 'variable.other.property');
+    check(lines, row, 'fn', 'storage.type.function');
+    check(lines, row, 'borrow', 'storage.modifier');
+    check(lines, row, 'T', 'meta.type.function');
+    check(lines, row, 'i64', 'meta.type.declaration');
+  }
+  const signature = line('fn manifest');
+  check(lines, signature, 'Record', 'support.type.constraint');
+  check(lines, signature, 'batch', 'variable.parameter');
+  check(lines, signature, 'ops', 'variable.parameter');
+  check(lines, line('invoke('), 'borrow', 'storage.modifier', 1);
+  check(lines, line('ops: ='), 'count', 'variable.function', 1);
+  check(lines, line('ops: ='), 'total', 'variable.function');
+  check(lines, line('print('), 'shipment', 'variable.other.readwrite');
+});
+
+test('constraints only apply after the colon of a type parameter', async () => {
+  const lines = await tokens([
+    'type Record { value: i64 }',
+    'type Wrapper<Record> { row: Record }',
+    'enum Event<T: Record> { Found { item: T }, Missing }',
+    'fn read<T: /* input */ Record, I: Integer, F: Float, N: Number>(',
+    '    borrow row: T, a: I, b: F, c: N) -> Record {',
+    '    return Record { value: 1 };',
+    '}',
+    'row: Record = Record { value: 2 };',
+    'print(row.value);',
+  ].join('\n'));
+  check(lines, 0, 'Record', 'entity.name.type');
+  check(lines, 1, 'Record', 'entity.name.type.parameter');
+  check(lines, 1, 'Record', 'entity.name.type', 1);
+  check(lines, 2, 'Record', 'support.type.constraint');
+  check(lines, 2, 'Found', 'constant.other.enum');
+  check(lines, 2, 'item', 'variable.other.property');
+  check(lines, 3, 'input', 'comment.block');
+  for (const constraint of ['Record', 'Integer', 'Float', 'Number']) {
+    check(lines, 3, constraint, 'support.type.constraint');
+  }
+  check(lines, 4, 'Record', 'entity.name.type');
+  check(lines, 7, 'Record', 'entity.name.type');
+  check(lines, 8, 'value', 'variable.other.property');
+});
+
+test('multiline record and enum headers end at the outer opening brace', async () => {
+  const lines = await tokens([
+    'type Ops<',
+    '    T: Record, const N: i64',
+    '> { read: fn(borrow T, [i64; N]) -> i64 }',
+    'enum Result<',
+    '    T: /* input */',
+    '    Record>',
+    '{ Found { data: T }, Missing }',
+    'print(1);',
+  ].join('\n'));
+  check(lines, 1, 'Record', 'support.type.constraint');
+  check(lines, 1, 'N', 'variable.parameter');
+  check(lines, 2, '{', 'punctuation.section.block.begin');
+  check(lines, 2, 'read', 'variable.other.property');
+  check(lines, 2, 'borrow', 'storage.modifier');
+  check(lines, 2, 'N', 'variable.other.constant');
+  check(lines, 5, 'Record', 'support.type.constraint');
+  check(lines, 6, 'Found', 'constant.other.enum');
+  check(lines, 6, 'data', 'variable.other.property');
+  check(lines, 6, 'Missing', 'constant.other.enum');
+  check(lines, 7, 'print', 'support.function.builtin');
+});
+
+test('function types can borrow records and slices without reserving the name borrow', async () => {
+  const lines = await tokens([
+    'type Read<T> = fn(borrow /* outer /* inner */ */ [T]) -> i64;',
+    'fn run(f: fn(borrow data::Batch<i64>, borrow [u8], bool) -> i64, last: i64) -> i64 {',
+    '    return last;',
+    '}',
+    'reader: fn(borrow [i64]) -> i64 = fn size;',
+    'type Keep = fn(borrow, borrow::Item, borrow<i64>) -> borrow;',
+    'print(borrow[0]);',
+  ].join('\n'));
+  check(lines, 0, 'borrow', 'storage.modifier');
+  check(lines, 0, 'inner', 'comment.block');
+  check(lines, 0, 'T', 'meta.type.array', 1);
+  check(lines, 1, 'borrow', 'storage.modifier');
+  check(lines, 1, 'data', 'entity.name.namespace');
+  check(lines, 1, 'borrow', 'storage.modifier', 1);
+  check(lines, 1, 'u8', 'meta.type.array');
+  check(lines, 1, 'last', 'variable.parameter');
+  check(lines, 4, 'borrow', 'storage.modifier');
+  check(lines, 4, 'size', 'variable.function');
+  check(lines, 5, 'borrow', 'entity.name.type');
+  check(lines, 5, 'borrow', 'entity.name.namespace', 1);
+  check(lines, 5, 'borrow', 'entity.name.type', 2);
+  check(lines, 5, 'borrow', 'entity.name.type', 3);
+  check(lines, 6, 'borrow', 'variable.other.readwrite');
+});
+
 test('function values, typed captures and borrowed slices in the running example', async () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'examples', 'predicates.ceru'), 'utf8');
   const lines = await tokens(source);
@@ -539,11 +647,14 @@ test('context-sensitive markers, array operations and propagation', async () => 
 test('snippet defaults match the running examples', async () => {
   const snippets = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'snippets', 'cerune.json'), 'utf8')));
   const example = name => fs.readFileSync(path.join(__dirname, '..', 'examples', name), 'utf8');
-  const lines = await tokens(['packet_blocks.ceru', 'stereo.ceru', 'fares.ceru', 'parcel_checks.ceru'].map(example).join('\n'));
+  const lines = await tokens([
+    'packet_blocks.ceru', 'stereo.ceru', 'fares.ceru', 'parcel_checks.ceru', 'parcel_manifest.ceru',
+  ].map(example).join('\n'));
   const code = lines.map(({ line }) => line.trim());
   for (const [prefix, word, scope] of [
     ['typealias', 'Mass', 'entity.name.type'],
     ['predicate', 'T', 'entity.name.type.parameter'],
+    ['recordops', 'Record', 'support.type.constraint'],
     ['fnexpr', '=>', 'keyword.operator'],
     ['ifall', 'all', 'entity.name.function.call'],
     ['constfn', 'samples', 'entity.name.function'],

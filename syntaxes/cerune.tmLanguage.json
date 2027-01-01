@@ -244,9 +244,12 @@
           ]
         },
         {
-          "begin": "\\b(type)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\{)",
-          "end": "\\}",
+          "begin": "\\b(type)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(\\{)|(?=<))",
+          "end": "\\}|(?=;)",
           "patterns": [
+            {
+              "include": "#generic-type-header"
+            },
             {
               "include": "#comments"
             },
@@ -269,7 +272,7 @@
             },
             {
               "begin": "=(?!=)",
-              "end": "(?=[,}])",
+              "end": "(?=[,};])",
               "patterns": [
                 {
                   "include": "#expression-groups"
@@ -308,9 +311,12 @@
           }
         },
         {
-          "begin": "\\b(enum)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\{)",
-          "end": "\\}",
+          "begin": "\\b(enum)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(\\{)|(?=<))",
+          "end": "\\}|(?=;)",
           "patterns": [
+            {
+              "include": "#generic-type-header"
+            },
             {
               "include": "#comments"
             },
@@ -636,6 +642,11 @@
           "begin": "\\b(fn)\\s*(\\()",
           "end": "\\)|(?=[;{}=])",
           "patterns": [
+            {
+              "comment": "In a function type, borrow can precede a record name or an opening slice bracket. In expressions, borrow[0] indexes a variable.",
+              "match": "\\bborrow\\b(?=(?:\\s|(?<block>/\\*(?:(?!/\\*|\\*/).|\\g<block>)*\\*/))*(?:[A-Za-z_]|\\[))",
+              "name": "storage.modifier.cerune"
+            },
             {
               "include": "#type-atoms"
             },
@@ -1010,6 +1021,24 @@
         }
       ]
     },
+    "generic-type-header": {
+      "comment": "A record or enum header can span lines. Consume the opening brace here so only variant payloads open nested blocks.",
+      "begin": "(?=<)",
+      "end": "(\\{)|(?=[;=}])",
+      "patterns": [
+        {
+          "include": "#type-parameters"
+        },
+        {
+          "include": "#comments"
+        }
+      ],
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.block.begin.cerune"
+        }
+      }
+    },
     "type-parameters": {
       "begin": "<",
       "end": ">|(?=[({;])",
@@ -1033,6 +1062,24 @@
               "name": "support.type.primitive.cerune"
             }
           }
+        },
+        {
+          "begin": ":(?!:)",
+          "end": "(?=[,>({;])",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.separator.type.cerune"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "match": "\\b(?:Integer|Float|Number|Record)\\b",
+              "name": "support.type.constraint.cerune"
+            }
+          ]
         },
         {
           "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b",

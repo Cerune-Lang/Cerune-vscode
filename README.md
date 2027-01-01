@@ -23,6 +23,7 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 | [基本構文](examples/syntax-sample.ceru) | 入れ子のコメント、配列、型変換 |
 | [条件に合う数を数える](examples/predicates.ceru) | 読み取り専用のスライス、関数型、しきい値を覚える関数 |
 | [荷物の重さを調べる](examples/parcel_checks.ceru) | 型の別名、条件を囲む丸括弧、条件に合う重さの抽出（開発版） |
+| [配送伝票を作る](examples/parcel_manifest.ceru) | 型制約 `T: Record` と、同じ記録を借りる 2 つの関数（開発版） |
 
 Cerune 0.12.0 と 0.13.0 で `cerune run examples/predicates.ceru` を実行すると、正の数が 3 個、2 より大きい数が 2 個と表示されます。`cerune emit-ir examples/predicates.ceru` の出力で `$capture_0` を探すと、関数が覚えたしきい値の格納先を確認できます。
 
@@ -77,6 +78,14 @@ Cerune 0.13.0 では波括弧を使う `fn`、`if`、`forin` などのスニペ�
 `cerune run examples/parcel_checks.ceru` では、入力順に `[500, 480, 500]` と表示されます。`fits` の上限を `700` に変えると `all fit`、`400` に変えると `none fit` です。`ifall` の入力中に `weights` を編集すると、3 か所の配列名が一緒に変わります。
 
 `fn` や `const fn` で名前を付けた関数が `return 式;` の一文だけで値を返すときは、`=> 式;` と書けます。`cerune fmt examples/parcel_checks.ceru --function-bodies block` を実行すると、`fits` の中に `return grams <= 500;` を書いた形が表示されます。`--function-bodies expression` を選ぶと `=>` を使う形になります。複数の文を実行する `main` は波括弧のままです。
+
+### 荷物の記録を借りる関数をまとめる
+
+Cerune 0.14.0 向けの開発版で[配送伝票の作例](examples/parcel_manifest.ceru)を試せます。`recordops` を選ぶと、個数を求める `count` と総重量を求める `grams` をまとめた型 `BatchOps<T: Record>` が入ります。`T` を編集すると、両方の `fn(borrow T) -> i64` に同じ名前が入ります。
+
+`T: Record` は、`T` に `Batch<i64>` のような名前付きのレコードを指定するという条件です。拡張機能はこの位置で `Record` を型制約として、`type Record { value: i64 }` では型名として色分けします。`fn(borrow T) -> i64` はレコードを、`fn(borrow [T]) -> i64` は配列の範囲を借りて整数を返す関数の型です。
+
+作例の `manifest` は `invoke(ops.count, borrow batch)` と `invoke(ops.grams, borrow batch)` で同じ荷物一覧を読みます。`cerune run examples/parcel_manifest.ceru --array-heap-limit 24` を実行すると、3 箱で合計 900 g を表す `(3, 900)` が表示されます。元の配列に重さ 3 件を収める 24 バイトで、両方の集計ができます。
 
 ### 条件を丸括弧で囲む
 

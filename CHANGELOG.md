@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Highlight `Record` and numeric constraints in type parameters and `borrow` in function types. Try `recordops` in the [shipping manifest example](examples/parcel_manifest.ceru) with the Cerune 0.14 development build.
 - Highlight function values such as `fn items::key::<T>` and chained calls such as `fn add::<2>.invoke(3)` in the Cerune 0.14 development build.
 - Highlight `borrow` across inline block comments in parameters, calls and loops. Keep `borrow` as a variable in bindings that end with `else`.
 - Highlight expressions after `=>` in named functions and constant functions. Use `fnexpr` in the [parcel example](examples/parcel_checks.ceru) with the Cerune 0.14 development compiler.
