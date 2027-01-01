@@ -26,6 +26,10 @@ VS Code language support for Cerune (`.ceru`).
 
 With Cerune 0.12.0 and 0.13.0, `cerune run examples/predicates.ceru` prints `3` for the positive numbers and `2` for those greater than two. Look for `$capture_0` in the output of `cerune emit-ir examples/predicates.ceru` to see where the function stores its threshold.
 
+In this example, `borrow` marks read-only access to the array in the parameter `borrow values: [i64]`, the call `count(borrow samples, keep)` and the loop clause `in borrow values`. A development build for Cerune 0.14.0 also lets you declare a record such as `type Batch { readings: [i64] }` and accept it as `borrow batch: Batch`.
+
+The extension looks for a name after `borrow` on the same line. It highlights `borrow` as a modifier even with an intervening block comment, as in `count(borrow /* input */ samples, keep)`. It treats `borrow` as a function name in `borrow(id)` and a variable in `… = borrow else { … };`.
+
 ## Try it locally
 
 1. Open this folder in VS Code.

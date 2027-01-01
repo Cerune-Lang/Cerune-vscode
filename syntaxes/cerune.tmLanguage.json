@@ -398,6 +398,11 @@
         }
       ]
     },
+    "borrow-marker": {
+      "comment": "Look past whitespace and nested block comments for a name on this line. A type can precede 'in', and a value can precede 'else'.",
+      "match": "\\bborrow(?=(?:\\s|(?<block>/\\*(?:(?!/\\*|\\*/).|\\g<block>)*\\*/))+(?!in\\b|else\\b)[A-Za-z_])",
+      "name": "storage.modifier.cerune"
+    },
     "keywords": {
       "patterns": [
         {
@@ -431,8 +436,7 @@
           "name": "keyword.control.import.cerune"
         },
         {
-          "match": "\\bborrow(?=\\s+[A-Za-z_])",
-          "name": "storage.modifier.cerune"
+          "include": "#borrow-marker"
         },
         {
           "match": "\\bextern(?=\\s*\"C\")",
@@ -985,8 +989,7 @@
           "include": "#comments"
         },
         {
-          "match": "\\bborrow(?=\\s+[A-Za-z_])",
-          "name": "storage.modifier.cerune"
+          "include": "#borrow-marker"
         },
         {
           "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*:(?!:))",

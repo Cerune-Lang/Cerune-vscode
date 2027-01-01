@@ -317,6 +317,52 @@ test('function values, typed captures and borrowed slices in the running example
   check(lines, line('keep = above'), 'above', 'entity.name.function.call');
 });
 
+test('borrow looks past inline block comments before record and array names', async () => {
+  const lines = await tokens([
+    'fn sum(borrow/* source */batch: Batch<i64>, borrow /* weight */ weights: [i64]) -> i64 {',
+    '    for (n: i64 in borrow /* readings */ batch.readings) { print(n); }',
+    '    return weights[0];',
+    '}',
+    'print(sum(borrow /* first /* nested */ */ report.batch, borrow/**/weights));',
+  ].join('\n'));
+  for (const i of [0, 4]) {
+    check(lines, i, 'borrow', 'storage.modifier');
+    check(lines, i, 'borrow', 'storage.modifier', 1);
+  }
+  check(lines, 0, 'source', 'comment.block');
+  check(lines, 0, 'batch', 'variable.parameter');
+  check(lines, 0, 'Batch', 'entity.name.type');
+  check(lines, 0, 'weights', 'variable.parameter');
+  check(lines, 1, 'borrow', 'storage.modifier');
+  check(lines, 1, 'readings', 'variable.other.property', 1);
+  check(lines, 4, 'nested', 'comment.block');
+  check(lines, 4, 'report', 'variable.other.readwrite');
+  check(lines, 4, 'batch', 'variable.other.property');
+});
+
+test('borrow stays a name in types, fields and the value before else', async () => {
+  const lines = await tokens([
+    'type borrow { borrow: i64 }',
+    'fn read(borrow: borrow) -> i64 { return borrow.borrow; }',
+    'for (row: borrow in borrow rows) { print(row.borrow); }',
+    'Choice::Found { value: x } = borrow else { return 0; };',
+    'print(borrow /* outer /* inner */ value */);',
+    'for (row: borrow /* row type */ in borrow input) { print(row.borrow); }',
+  ].join('\n'));
+  check(lines, 0, 'borrow', 'entity.name.type');
+  check(lines, 0, 'borrow', 'variable.other.property', 1);
+  check(lines, 1, 'borrow', 'variable.parameter');
+  check(lines, 1, 'borrow', 'entity.name.type', 1);
+  check(lines, 1, 'borrow', 'variable.other.readwrite', 2);
+  check(lines, 1, 'borrow', 'variable.other.property', 3);
+  check(lines, 2, 'borrow', 'entity.name.type');
+  check(lines, 2, 'borrow', 'storage.modifier', 1);
+  check(lines, 3, 'borrow', 'variable.other.readwrite');
+  check(lines, 4, 'borrow', 'variable.other.readwrite');
+  check(lines, 5, 'borrow', 'storage.modifier', 1);
+  assert.equal(lines[5].tokens.filter(t => t.scopes.includes('storage.modifier.cerune')).length, 1);
+});
+
 test('indented function and control headers keep types, conditions and statements distinct', async () => {
   const lines = await tokens([
     'pub fn first<T, const N: i64>(',
