@@ -26,6 +26,10 @@ Cerune（`.ceru`）向けの VS Code 言語拡張です。
 
 Cerune 0.12.0 と 0.13.0 で `cerune run examples/predicates.ceru` を実行すると、正の数が 3 個、2 より大きい数が 2 個と表示されます。`cerune emit-ir examples/predicates.ceru` の出力で `$capture_0` を探すと、関数が覚えたしきい値の格納先を確認できます。
 
+この作例では、仮引数の `borrow values: [i64]`、呼び出しの `count(borrow samples, keep)`、ループの `in borrow values` で、`borrow` が配列を借りて読み取ることを示します。Cerune 0.14.0 向けの開発版では、`type Batch { readings: [i64] }` のように定義した型の値も `borrow batch: Batch` で受け取れます。
+
+拡張機能は `borrow` に続く名前を同じ行で探します。`count(borrow /* 入力 */ samples, keep)` のように、間にブロックコメントがあっても `borrow` を修飾語として色分けします。`borrow(id)` の `borrow` は関数名、`… = borrow else { … };` の `borrow` は変数名として表示します。
+
 ## ローカルで試す
 
 1. このフォルダを VS Code で開きます。
